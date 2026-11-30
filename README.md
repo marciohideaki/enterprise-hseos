@@ -441,19 +441,34 @@ hseos/
 
 ## Comparison Matrix
 
-| Capability                 | HSEOS          | GitHub Copilot | Cursor      | Raw Claude Code |
-| -------------------------- | -------------- | -------------- | ----------- | --------------- |
-| Governance constitution    | ✅ immutable   | ❌             | ❌          | ❌              |
-| Named agent roles          | ✅ 15 agents   | ❌             | ❌          | ❌              |
-| Tiered skill registry      | ✅ 54 skills   | ❌             | ❌          | ❌              |
-| Pre-commit enforcement     | ✅ husky hooks | ❌             | ❌          | ❌              |
-| ADR tracking               | ✅ built-in    | ❌             | ❌          | ❌              |
-| GitOps deploy workflow     | ✅ KUBE agent  | ❌             | ❌          | ❌              |
-| Multi-agent orchestration  | ✅ ORBIT       | ❌             | ❌          | partial         |
-| HITL gates                 | ✅ structural  | ❌             | ❌          | manual          |
-| Multi-tool support         | ✅ 8+ tools    | Copilot only   | Cursor only | Claude only     |
-| Context session continuity | ✅ skills      | ❌             | partial     | partial         |
-| Solo fast-track mode       | ✅ BLITZ       | ✅             | ✅          | ✅              |
+| Capability                          | HSEOS                        | OpenCode (V2)                       | GitHub Copilot | Cursor      | Raw Claude Code |
+| ----------------------------------- | ---------------------------- | ----------------------------------- | -------------- | ----------- | --------------- |
+| Governance constitution             | ✅ immutable                 | ❌ (rules files + policies)         | ❌             | ❌          | ❌              |
+| Named agent roles                   | ✅ 15 agents                 | partial (built-in + custom agents)  | ❌             | ❌          | ❌              |
+| Tiered skill registry               | ✅ 54 skills                 | partial (skills, untiered)          | ❌             | ❌          | ❌              |
+| Pre-commit enforcement              | ✅ husky hooks               | ❌                                  | ❌             | ❌          | ❌              |
+| ADR tracking                        | ✅ built-in                  | ❌                                  | ❌             | ❌          | ❌              |
+| GitOps deploy workflow              | ✅ KUBE agent                | ❌                                  | ❌             | ❌          | ❌              |
+| Multi-agent orchestration           | ✅ ORBIT                     | ✅ background subagents             | ❌             | ❌          | partial         |
+| HITL gates                          | ✅ structural                | ✅ per-tool `ask` rules             | ❌             | ❌          | manual          |
+| Multi-tool support                  | ✅ 8+ tools (incl. OpenCode) | OpenCode only                       | Copilot only   | Cursor only | Claude only     |
+| Context session continuity          | ✅ skills                    | ✅ sessions + compaction            | ❌             | partial     | partial         |
+| Solo fast-track mode                | ✅ BLITZ                     | ✅                                  | ✅             | ✅          | ✅              |
+| Mandatory process isolation¹        | ✅ bwrap + cgroup v2 (Linux) | ❌ shell runs with host user rights | —              | —           | —               |
+| Durable execution ledger + replay   | ✅ (not yet operational²)    | partial (session DB + file undo)    | —              | —           | —               |
+| Centrally managed config / policies | partial (not verified²)      | ✅ managed config, MDM, Console     | —              | —           | —               |
+| Interfaces                          | CLI, local API, SDK, MCP     | TUI, desktop, web, server API, SDK  | —              | —           | —               |
+| Supported OS                        | Linux only                   | Linux, macOS, Windows               | —              | —           | —               |
+
+`—` = not assessed in this revision. The OpenCode column reflects the official V2 documentation as read on
+2026-11-30 (opencode.ai/docs). The Copilot, Cursor and Claude Code columns were not re-verified in that revision.
+HSEOS installs into OpenCode as a target (`.opencode/agents`, `.opencode/commands`).
+
+¹ HSEOS refuses engineering tasks without the isolated executor (`ENGINEERING_ISOLATION_UNAVAILABLE`); see
+[docs/terminal.md](docs/terminal.md). The OpenCode documentation read did not describe a process or network sandbox.
+
+² Status per [docs/evolution/requirements.json](docs/evolution/requirements.json): no capability family is
+authorized for operational use yet, and managed governance is `not_verified_for_evolution`.
 
 ---
 
