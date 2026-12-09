@@ -45,8 +45,8 @@
     ]
   },
   "tool_outcomes": [
-    "-8998af8a05f3\",\"result\":{\"path\":\"pass.js\",\"sha256\":\"7dfbcc8926099f5305ebe9567117e0a55d3514aebbcad0be88d4e39024dbbe0d\"},\"error\":null,\"evidence_refs\":[\"isolation://6e8332a219193486b071a0c147b2daa807e2a82fd7bf9d19a01c7c66414446c2\"],\"warnings\":[],\"replayed\":false}",
-    "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://6e8332a219193486b071a0c147b2daa807e2a82fd7bf9d19a01c7c66414446c2\"],\"warnings\":[],\"replayed\":false}"
+    "-fa493b7c6bc4\",\"result\":{\"path\":\"pass.js\",\"sha256\":\"7dfbcc8926099f5305ebe9567117e0a55d3514aebbcad0be88d4e39024dbbe0d\"},\"error\":null,\"evidence_refs\":[\"isolation://27c3206d9453b4cad1652dee7f058e1856dd4c3c39996f1c20bc073473d09868\"],\"warnings\":[],\"replayed\":false}",
+    "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://27c3206d9453b4cad1652dee7f058e1856dd4c3c39996f1c20bc073473d09868\"],\"warnings\":[],\"replayed\":false}"
   ],
   "drain": {
     "started": 2,
@@ -81,7 +81,7 @@
     "ok": true,
     "failures": []
   },
-  "state_sha256": "e31d46428e0eabe87eb728c5865d2f421535f1f0c0d12253cc75f30b21ddb253",
+  "state_sha256": "e5dab8bea3891c64f07a8bbd2b6ccb1a4b36bbc8e3c1c391dbec856bb905f3cd",
   "protected": {
     "pass": false,
     "passed": 0,

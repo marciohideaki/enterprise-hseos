@@ -3,9 +3,9 @@
 const path = require('node:path');
 const prompts = require('../lib/prompts');
 const { runSandbox, sandboxDoctor } = require('../lib/sandbox');
-const { checkEngineeringSandbox } = require('../lib/engineering-sandbox-check');
+const { checkEngineeringExecutor, checkEngineeringSandbox } = require('../lib/engineering-sandbox-check');
 
-const SUPPORTED_ACTIONS = new Set(['doctor', 'run', 'engineering-check']);
+const SUPPORTED_ACTIONS = new Set(['doctor', 'run', 'engineering-check', 'executor-check']);
 
 function statusLine(check) {
   const marker = check.ok ? 'PASS' : check.required ? 'FAIL' : 'WARN';
@@ -40,7 +40,7 @@ async function printDoctor(result, json) {
 
 module.exports = {
   command: 'sandbox <action> [command...]',
-  description: 'Sandbox actions: doctor, engineering-check, run',
+  description: 'Sandbox actions: doctor, engineering-check, executor-check, run',
   options: [
     ['--directory <path>', 'Project directory (default: current directory)'],
     ['--profile <name>', 'Sandbox profile for run (default: config default)'],
@@ -65,6 +65,22 @@ module.exports = {
           `Engineering sandbox: ${result.status}; execution readiness and operational authority remain unverified.`,
         );
       process.exitCode = result.status === 'prerequisites-passed' ? 0 : 2;
+      return;
+    }
+
+    if (action === 'executor-check') {
+      if (command.length > 0 || options.profile || options.dryRun) {
+        throw new Error('executor-check uses fixed disposable probes; commands and profile overrides are not accepted.');
+      }
+      const result = await checkEngineeringExecutor();
+      if (options.json) console.log(JSON.stringify(result, null, 2));
+      else {
+        for (const check of result.checks) {
+          await prompts.log.message(`[${check.ok ? 'PASS' : 'FAIL'}] ${check.id}${check.ok ? '' : `: ${check.reason}`}`);
+        }
+        await prompts.log.message(`Engineering executor: ${result.status}; a prerequisite probe, not operational authorization.`);
+      }
+      process.exitCode = result.ready ? 0 : 2;
       return;
     }
 

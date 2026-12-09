@@ -39,8 +39,8 @@
     "memory_sources": []
   },
   "tool_outcomes": [
-    "-f3f2f4a4d9ef\",\"result\":{\"path\":\"oidc.js\",\"sha256\":\"86edfa5b6458818d575c9ae815cbe64b739b227719d195f5b532eb751a6ccd55\"},\"error\":null,\"evidence_refs\":[\"isolation://358e96fefb9ba196b885b5a68be61353daed8f05111458c5d4f304101370ff68\"],\"warnings\":[],\"replayed\":false}",
-    "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://358e96fefb9ba196b885b5a68be61353daed8f05111458c5d4f304101370ff68\"],\"warnings\":[],\"replayed\":false}"
+    "-62f88d84a062\",\"result\":{\"path\":\"oidc.js\",\"sha256\":\"86edfa5b6458818d575c9ae815cbe64b739b227719d195f5b532eb751a6ccd55\"},\"error\":null,\"evidence_refs\":[\"isolation://173e9f5089f0ef54bfa3b03b7e6c4e7cc74b23c4bb08a399c635d3e689d0d04a\"],\"warnings\":[],\"replayed\":false}",
+    "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://173e9f5089f0ef54bfa3b03b7e6c4e7cc74b23c4bb08a399c635d3e689d0d04a\"],\"warnings\":[],\"replayed\":false}"
   ],
   "drain": {
     "started": 2,
@@ -75,7 +75,7 @@
     "ok": true,
     "failures": []
   },
-  "state_sha256": "f6ad1101fcd98ae45a1db31988021d20689605f9731b0331bfb7596f4663fc37",
+  "state_sha256": "ee89da7de56beaa86e0e6978197d220024260773bc805bf1c7be3345097955ca",
   "protected": {
     "pass": false,
     "passed": 0,

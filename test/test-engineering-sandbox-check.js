@@ -6,7 +6,8 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const test = require('node:test');
-const { checkEngineeringSandbox } = require('../tools/cli/lib/engineering-sandbox-check');
+const { checkEngineeringExecutor, checkEngineeringSandbox } = require('../tools/cli/lib/engineering-sandbox-check');
+const { EngineeringIsolationError } = require('../packages/agent-isolation-attestation/executor');
 
 function fixture(t) {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'hseos-engineering-backend-test-'));
@@ -126,5 +127,177 @@ test('the probe launch carries the suite orphan token, and only when the parent 
   }
   for (const token of [undefined, 'not-a-token']) {
     for (const environment of seen(token)) assert.deepEqual(home(environment), { PATH: '/usr/bin:/bin', HOME: '<home>' });
+  }
+});
+
+const EXECUTOR_CHECK_IDS = [
+  'platform',
+  'cgroup_delegation',
+  'isolation_attestation',
+  'isolated_launch',
+  'workspace_read_only',
+  'artifact_write',
+  'network_denied',
+  'descendants_terminated',
+];
+
+function privateTmpdir(t) {
+  const previous = process.env.TMPDIR;
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'hseos-executor-check-test-'));
+  process.env.TMPDIR = directory;
+  t.after(() => {
+    if (previous === undefined) delete process.env.TMPDIR;
+    else process.env.TMPDIR = previous;
+    fs.rmSync(directory, { recursive: true, force: true });
+  });
+  return directory;
+}
+
+const failedIds = (report) => report.checks.filter((check) => !check.ok).map((check) => check.id);
+
+// No skip: a host without the prerequisites must fail here, as test-engineering-executor.js does.
+test('the real executor passes every prerequisite and leaves nothing behind', async (t) => {
+  const directory = privateTmpdir(t);
+  const report = await checkEngineeringExecutor();
+  assert.deepEqual(report, {
+    schema_version: 1,
+    kind: 'engineering-executor-check',
+    status: 'ready',
+    ready: true,
+    operational_authorized: false,
+    checks: EXECUTOR_CHECK_IDS.map((id) => ({ id, ok: true })),
+  });
+  assert.deepEqual(fs.readdirSync(directory), []);
+});
+
+test('an unavailable cgroup prerequisite blocks before any launch or disk write', async (t) => {
+  const directory = privateTmpdir(t);
+  const report = await checkEngineeringExecutor({
+    probeCgroup() {
+      throw new EngineeringIsolationError('A delegated parent cgroup is required');
+    },
+    attest: () => assert.fail('must not attest'),
+    execute: () => assert.fail('must not launch'),
+  });
+  assert.equal(report.status, 'blocked');
+  assert.equal(report.ready, false);
+  assert.equal(report.operational_authorized, false);
+  assert.equal(report.blocker, 'ENGINEERING_ISOLATION_UNAVAILABLE');
+  assert.equal(report.detail, 'A delegated parent cgroup is required');
+  assert.deepEqual(failedIds(report), EXECUTOR_CHECK_IDS.slice(1));
+  assert.deepEqual(fs.readdirSync(directory), []);
+});
+
+for (const [name, host] of [
+  ['platform', { platform: 'darwin' }],
+  ['architecture', { arch: 'arm64' }],
+]) {
+  test(`an unsupported ${name} blocks every check`, async () => {
+    const report = await checkEngineeringExecutor({ ...host, probeCgroup: () => assert.fail('must not probe') });
+    assert.equal(report.detail, 'Linux x64 is required');
+    assert.deepEqual(failedIds(report), EXECUTOR_CHECK_IDS);
+  });
+}
+
+test('system errors are reduced to a code, never to a host path', async () => {
+  for (const [code, expected] of [
+    ['ENOENT', 'ENOENT'],
+    [undefined, 'UNKNOWN'],
+  ]) {
+    const report = await checkEngineeringExecutor({
+      probeCgroup() {
+        throw Object.assign(new Error(`no such file ${os.homedir()}/secret`), code ? { code } : {});
+      },
+    });
+    assert.equal(report.blocker, 'ENGINEERING_ISOLATION_UNAVAILABLE');
+    assert.equal(report.detail, `unexpected probe failure (${expected})`);
+    assert.ok(!JSON.stringify(report).includes(os.homedir()));
+  }
+});
+
+test('a launch that exits zero and claims the write does not prove the effect', async (t) => {
+  const directory = privateTmpdir(t);
+  let artifacts;
+  const report = await checkEngineeringExecutor({
+    execute: async ({ artifact_channel }) => {
+      artifacts = artifact_channel.directory;
+      return {
+        status: 'succeeded',
+        exit_code: 0,
+        stdout: JSON.stringify({ network_denied: true, workspace_write: false }),
+        descendants_terminated: true,
+      };
+    },
+  });
+  assert.equal(report.status, 'blocked');
+  assert.equal(report.blocker, 'ENGINEERING_ISOLATION_UNAVAILABLE');
+  assert.deepEqual(failedIds(report), ['artifact_write']);
+  assert.equal(fs.existsSync(artifacts), false);
+  assert.deepEqual(fs.readdirSync(directory), []);
+});
+
+test('a workspace changed on the host blocks even when the process claims it could not write', async () => {
+  const report = await checkEngineeringExecutor({
+    execute: async ({ policy, artifact_channel, command }) => {
+      fs.writeFileSync(path.join(policy.host_workspace, 'effect'), 'written');
+      fs.writeFileSync(path.join(artifact_channel.directory, 'effect'), command.at(-1));
+      return {
+        status: 'succeeded',
+        exit_code: 0,
+        stdout: JSON.stringify({ network_denied: true, workspace_write: false }),
+        descendants_terminated: true,
+      };
+    },
+  });
+  assert.deepEqual(failedIds(report), ['workspace_read_only']);
+});
+
+test('an unreadable report, a failed exit and undrained descendants all block', async () => {
+  const report = await checkEngineeringExecutor({
+    execute: async () => ({ status: 'failed', exit_code: 1, stdout: 'not json', descendants_terminated: false }),
+  });
+  assert.deepEqual(failedIds(report), EXECUTOR_CHECK_IDS.slice(3));
+});
+
+test('a teardown failure of the executor keeps its own stable code and cleans up', async (t) => {
+  const directory = privateTmpdir(t);
+  let artifacts;
+  const report = await checkEngineeringExecutor({
+    execute: async ({ artifact_channel }) => {
+      artifacts = artifact_channel.directory;
+      throw new EngineeringIsolationError('Descendants did not terminate', 'ENGINEERING_TEARDOWN_UNCERTAIN');
+    },
+  });
+  assert.equal(report.blocker, 'ENGINEERING_TEARDOWN_UNCERTAIN');
+  assert.deepEqual(failedIds(report), EXECUTOR_CHECK_IDS.slice(3));
+  assert.equal(fs.existsSync(artifacts), false);
+  assert.deepEqual(fs.readdirSync(directory), []);
+});
+
+function cli(...args) {
+  return spawnSync(process.execPath, [path.join(__dirname, '../tools/cli/hseos-cli.js'), 'sandbox', 'executor-check', ...args], {
+    env: { ...process.env, HSEOS_DISABLE_UPDATE_CHECK: '1' },
+    encoding: 'utf8',
+    timeout: 60_000,
+  });
+}
+
+test('public executor-check exits zero with a JSON report and a readable summary', () => {
+  const json = cli('--json');
+  assert.equal(json.status, 0, json.stdout + json.stderr);
+  const report = JSON.parse(json.stdout);
+  assert.equal(report.kind, 'engineering-executor-check');
+  assert.equal(report.ready, true);
+  const text = cli();
+  assert.equal(text.status, 0, text.stdout + text.stderr);
+  for (const id of EXECUTOR_CHECK_IDS) assert.match(text.stdout, new RegExp(`\\[PASS\\] ${id}`));
+  assert.match(text.stdout, /not operational authorization/);
+});
+
+test('public executor-check refuses commands and profile overrides', () => {
+  for (const args of [['true'], ['--profile', 'lockdown'], ['--dry-run']]) {
+    const result = cli(...args);
+    assert.notEqual(result.status, 0);
+    assert.match(result.stdout + result.stderr, /executor-check uses fixed disposable probes/);
   }
 });
