@@ -170,6 +170,8 @@ Declarado como limite, não como falha escondida. Detalhes, classes e ações em
   sem a credencial correspondente.
 - **MCP com cliente de terceiro.** MRTR e `tools/call` dependem de um cliente externo que negocie o protocolo
   moderno; hoje o cliente testado negocia a versão legada.
+- **Isolamento (F07).** O executor isolado está implementado e é exercido por testes em Linux, mas a família segue
+  `not_verified_for_evolution` no inventário. Diagnóstico do host: `hseos sandbox executor-check --json`.
 - **Navegador e computer-use na CLI.** Adiados por decisão do owner; elicitação sem imagem.
 - **macOS, Windows, servidores próprios e acesso remoto.** Fora do escopo do terminal.
 - **Eixo operacional.** Não há ativação operacional, durabilidade de produção nem distribuição pública certificada.

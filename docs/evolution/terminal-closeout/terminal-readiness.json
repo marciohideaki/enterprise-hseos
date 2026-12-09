@@ -365,5 +365,22 @@
       },
       "owner_gates": ["OG-09"]
     }
+  ],
+  "dependencies": [
+    {
+      "id": "F07",
+      "wave": 7,
+      "deterministic": "not_verified_for_evolution",
+      "real_consumers": "not_verified",
+      "operational": "not_authorized",
+      "reason": "A criação de tarefas de engenharia exige o executor isolado (Sandbox); sem os pré-requisitos ela é recusada com ENGINEERING_ISOLATION_UNAVAILABLE.",
+      "evidence": [
+        "packages/agent-isolation-attestation/executor.js",
+        "test/test-engineering-executor.js",
+        "test/test-engineering-control.js",
+        "tools/cli/lib/engineering-sandbox-check.js"
+      ],
+      "not_covered": "A família não foi verificada no plano de evolução; não há consumidor real certificado; macOS e Windows não são certificados; a ausência de bubblewrap ou de pidfd não é simulada nos testes."
+    }
   ]
 }

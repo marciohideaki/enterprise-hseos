@@ -4,7 +4,9 @@
  * Gate legível por máquina da prontidão do terminal (critérios T2 e T12).
  *
  * Falha se o documento declarar critério satisfeito sem evidência, contradisser o
- * `requirements.json`, ou se o W6-ENTRY.md perder uma seção obrigatória.
+ * `requirements.json`, ou se o W6-ENTRY.md perder uma seção obrigatória. Famílias de wave
+ * posterior das quais o terminal depende ficam em `dependencies`, com o mesmo estado do
+ * `requirements.json`.
  *
  * T11 (reauditoria final) é NÃO DETERMINÍSTICO: pode ficar `ausente` em
  * TERMINAL_PRONTO_COM_GATES_DECLARADOS. Controle compensatório: revisão em duas passagens
@@ -36,6 +38,8 @@ const REQUIRED_SECTIONS = [
   '## Fora de escopo',
 ];
 const AXES = ['deterministic', 'real_consumers'];
+const DEPENDENCY_AXES = [...AXES, 'operational'];
+const REQUIRED_DEPENDENCIES = ['F07'];
 
 const isVerified = (value) => typeof value === 'string' && value.startsWith('verified');
 
@@ -100,6 +104,33 @@ function validateReadiness(doc, { requirements, ownerGatesText, w6EntryText, exi
   }
   for (const id of reqFamilies.keys()) if (!seen.has(id)) add(`família de W0-W5 faltando: ${id}`);
 
+  const allFamilies = new Map((requirements?.families ?? []).map((f) => [f.id, f]));
+  const dependencies = Array.isArray(doc.dependencies) ? doc.dependencies : [];
+  if (!Array.isArray(doc.dependencies)) add('dependencies deve ser uma lista');
+  const declared = new Set();
+  for (const d of dependencies) {
+    if (declared.has(d.id)) add(`dependência duplicada: ${d.id}`);
+    declared.add(d.id);
+    for (const field of ['reason', 'not_covered']) {
+      if (typeof d[field] !== 'string' || d[field].trim() === '') add(`${d.id}: dependência sem ${field}`);
+    }
+    if (!Array.isArray(d.evidence) || d.evidence.length === 0) add(`${d.id}: dependência sem evidência`);
+    for (const e of Array.isArray(d.evidence) ? d.evidence : []) {
+      if (!exists(e)) add(`${d.id}: evidência não resolve para arquivo no checkout: ${e}`);
+    }
+    const req = allFamilies.get(d.id);
+    if (!req) {
+      add(`dependência desconhecida: ${d.id}`);
+      continue;
+    }
+    if (!(req.wave > 5)) add(`dependência de W0-W5 pertence a families: ${d.id}`);
+    if (d.wave !== req.wave) add(`${d.id}: wave da dependência diverge do requirements.json`);
+    for (const axis of DEPENDENCY_AXES) {
+      if (d[axis] !== req.status[axis]) add(`${d.id}: ${axis} da dependência diverge do requirements.json`);
+    }
+  }
+  for (const id of REQUIRED_DEPENDENCIES) if (!declared.has(id)) add(`dependência obrigatória faltando: ${id}`);
+
   const result = (id) => byId.get(id)?.result;
   if (doc.verdict !== 'NAO_PRONTO' && MUST_BE_OK.some((id) => result(id) !== 'ok')) {
     add('verdict diferente de NAO_PRONTO com critério obrigatório diferente de ok');
@@ -163,6 +194,21 @@ const NEGATIVE = [
     (d) => (d.criteria.find((c) => c.id === 'T6').result = 'parcial'),
     /critério obrigatório diferente de ok/,
   ],
+  ['dependencies ausente', (d) => delete d.dependencies, /dependencies deve ser uma lista/],
+  ['dependência F07 faltando', (d) => (d.dependencies = []), /dependência obrigatória faltando: F07/],
+  ['dependência duplicada', (d) => d.dependencies.push({ ...d.dependencies[0] }), /dependência duplicada: F07/],
+  ['dependência desconhecida', (d) => (d.dependencies[0].id = 'F99'), /dependência desconhecida: F99/],
+  ['dependência de W0-W5', (d) => (d.dependencies[0].id = 'F01'), /pertence a families: F01/],
+  ['wave de dependência divergente', (d) => (d.dependencies[0].wave = 5), /F07: wave da dependência diverge/],
+  ...['deterministic', 'real_consumers', 'operational'].map((axis) => [
+    `eixo ${axis} de dependência divergente`,
+    (d) => (d.dependencies[0][axis] = 'verified'),
+    new RegExp(`F07: ${axis} da dependência diverge`),
+  ]),
+  ['dependência sem evidência', (d) => (d.dependencies[0].evidence = []), /F07: dependência sem evidência/],
+  ['dependência com evidência inexistente', (d) => (d.dependencies[0].evidence = ['nao/existe.js']), /F07: evidência não resolve/],
+  ['dependência sem reason', (d) => (d.dependencies[0].reason = ' '), /F07: dependência sem reason/],
+  ['dependência sem not_covered', (d) => delete d.dependencies[0].not_covered, /F07: dependência sem not_covered/],
 ];
 
 for (const [name, mutate, expected] of NEGATIVE) {
