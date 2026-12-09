@@ -37,8 +37,17 @@ têm cursor. Detalhes e garantias em [engineering-control-api.md](engineering-co
 - **Sem esses pré-requisitos a criação de tarefas retorna `ENGINEERING_ISOLATION_UNAVAILABLE`.** Diagnostique com:
 
 ```sh
-hseos sandbox engineering-check --json
+hseos sandbox executor-check --json
 ```
+
+O comando sonda o executor usado pelas tarefas (bubblewrap e cgroup v2) com comandos fixos e descartáveis: sai 0
+(`ready`) ou 2 (`blocked`, com o check que falhou). Ele não sonda `pidfd` e não concede autorização operacional.
+`hseos sandbox engineering-check --json` é outra sonda: a do perfil do supervisor (`ai-jail`).
+
+Dois checks cobrem a escrita:
+
+- `workspace_read_only`: a tentativa de escrever no workspace falha dentro do executor e o host confirma que nada mudou.
+- `artifact_write`: o host confirma a escrita no canal de artefatos, o único diretório gravável do executor.
 
 ## Instalar
 
@@ -64,7 +73,7 @@ Todos os comandos abaixo existem no manifesto da CLI; use `--help` para as opç�
 ```sh
 hseos --help
 hseos sandbox doctor
-hseos sandbox engineering-check --json
+hseos sandbox executor-check --json
 ```
 
 Servidor de controle (a credencial vem do gerenciador de segredos do operador, com pelo menos 32 caracteres, e não vai
