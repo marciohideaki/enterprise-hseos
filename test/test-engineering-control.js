@@ -735,3 +735,146 @@ test('the job command pre-check refuses weak acceptance before any other validat
   assert.equal(body.error, 'CONTROL_REQUEST_REJECTED');
   assert.equal(body.detail.code, 'ENGINEERING_ACCEPTANCE_WEAK');
 });
+
+// Runs in a child process: the cgroup reads of the executor are stubbed before the product is loaded, so the counters
+// see every launch and no stub can leak into the other tests. `active` switches the simulated host on and off.
+async function isolationRefusalChild() {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const childProcess = require('node:child_process');
+  const { randomUUID } = require('node:crypto');
+  const { missing, library, root, input } = JSON.parse(process.env.HSEOS_ISOLATION_CASE);
+  const current = path.join('/sys/fs/cgroup', fs.readFileSync('/proc/self/cgroup', 'utf8').trim().slice(3));
+  const parent = path.dirname(current);
+  const { readFileSync, statSync, mkdirSync } = fs;
+  const { spawn } = childProcess;
+  const effects = { launches: 0, groups: 0 };
+  let active = false;
+  fs.readFileSync = (file, ...rest) => {
+    if (active && missing === 'unified-cgroup' && file === '/proc/self/cgroup') return '4:memory:/legacy\n1:name=systemd:/legacy\n';
+    if (active && missing === 'controllers' && file === path.join(parent, 'cgroup.subtree_control')) return 'cpu io\n';
+    return readFileSync(file, ...rest);
+  };
+  fs.statSync = (file, ...rest) => {
+    const stat = statSync(file, ...rest);
+    if (active && missing === 'delegated-parent' && file === parent) stat.uid = process.getuid() + 1;
+    return stat;
+  };
+  fs.mkdirSync = (directory, ...rest) => {
+    if (path.basename(String(directory)).startsWith('hseos-executor-')) effects.groups += 1;
+    return mkdirSync(directory, ...rest);
+  };
+  childProcess.spawn = (binary, args, ...rest) => {
+    if (args?.includes('/usr/bin/prlimit')) effects.launches += 1;
+    return spawn(binary, args, ...rest);
+  };
+  const { EngineeringControl } = require(library);
+  const control = new EngineeringControl({ workspaces: [root] });
+  const command = (id, action, sequence, value = {}) => ({
+    schema_version: 1,
+    command_id: randomUUID(),
+    resource_id: id,
+    action,
+    expected_sequence: sequence,
+    input: value,
+  });
+  const observe = async (id) => {
+    const workspace = path.join(control.location(id), 'workspace');
+    return {
+      status: await control.query(id),
+      evidence: await control.query(id, 'evidence'),
+      events: control.events(id).events.map((event) => event.payload.kind || event.event_type),
+      files: fs.readdirSync(workspace),
+      content: readFileSync(path.join(workspace, 'index.js'), 'utf8'),
+      effects: { ...effects },
+    };
+  };
+  const report = {};
+  try {
+    const refused = randomUUID();
+    active = true;
+    const created = await control.execute(command(refused, 'create', 0, input));
+    const resumed = await control.execute(command(refused, 'resume', created.current_sequence));
+    report.creation = { created, resumed, ...(await observe(refused)) };
+
+    const admitted = randomUUID();
+    active = false;
+    const ready = await control.execute(command(admitted, 'create', 0, input));
+    const before = await observe(admitted);
+    active = true;
+    let error = null;
+    try {
+      await control.execute(command(admitted, 'resume', ready.current_sequence));
+    } catch (error_) {
+      error = { code: error_.code, message: error_.message };
+    }
+    report.execution = { ready, before, error, ...(await observe(admitted)) };
+
+    const positive = randomUUID();
+    active = false;
+    const start = await control.execute(command(positive, 'create', 0, input));
+    const result = await control.execute(command(positive, 'resume', start.current_sequence));
+    report.positive = { start, result, ...(await observe(positive)) };
+  } finally {
+    const states = control.ledger
+      .readGlobal({ limit: 1000, aggregate_type: 'control_task' })
+      .filter((event) => event.payload.kind === 'registered')
+      .map((event) => event.payload.state_directory);
+    control.close();
+    for (const state of [...states, control.state]) fs.rmSync(state, { recursive: true, force: true });
+  }
+  process.stdout.write(JSON.stringify(report));
+}
+
+// ADR-0041: isolation is mandatory and has no fallback.
+for (const [missing, message] of [
+  ['unified-cgroup', 'A unified cgroup is required'],
+  ['delegated-parent', 'A delegated parent cgroup is required'],
+  ['controllers', 'Memory and process controllers must already be delegated'],
+])
+  test(`without the ${missing} prerequisite a task is neither created ready nor executed, and has no effect`, async (t) => {
+    const f = await setup(t);
+    const original = 'module.exports = n => n - 1;';
+    const child = await executeFile(process.execPath, ['-e', `(${isolationRefusalChild})()`], {
+      env: {
+        ...process.env,
+        HSEOS_ISOLATION_CASE: JSON.stringify({
+          missing,
+          library: path.resolve(__dirname, '../tools/cli/lib/engineering-control'),
+          root: f.root,
+          input: f.create.input,
+        }),
+      },
+      maxBuffer: 8 * 1024 * 1024,
+    });
+    const { creation, execution, positive } = JSON.parse(child.stdout);
+
+    for (const value of [creation.created, creation.resumed, creation.status]) {
+      assert.equal(value.task_result, 'blocked', JSON.stringify(value));
+      assert.equal(value.reason, 'ENGINEERING_ISOLATION_UNAVAILABLE');
+      assert.equal(value.status, 'not_executed');
+    }
+    assert.equal(creation.evidence.verification.evidence.error_message, message);
+    assert.equal(creation.evidence.artifacts, null);
+    assert.deepEqual(creation.events, ['created', 'result']);
+    assert.deepEqual(creation.effects, { launches: 0, groups: 0 });
+
+    assert.equal(execution.ready.reason, 'awaiting-execution', JSON.stringify(execution.ready));
+    assert.deepEqual(execution.error, { code: 'ENGINEERING_ISOLATION_UNAVAILABLE', message });
+    assert.equal(execution.status.task_result, 'not_executed');
+    assert.equal(execution.status.current_sequence, execution.ready.current_sequence);
+    assert.equal(execution.evidence.verification, null);
+    assert.deepEqual(execution.events, execution.before.events);
+    assert.deepEqual(execution.effects, execution.before.effects);
+
+    for (const refused of [creation, execution]) {
+      assert.deepEqual(refused.files, ['index.js']);
+      assert.equal(refused.content, original);
+    }
+
+    assert.equal(positive.start.reason, 'awaiting-execution', JSON.stringify(positive.start));
+    assert.equal(positive.result.task_result, 'approved', JSON.stringify(positive.result));
+    assert.notEqual(positive.content, original);
+    assert.ok(positive.effects.launches > execution.effects.launches);
+    assert.ok(positive.effects.groups > execution.effects.groups);
+  });
