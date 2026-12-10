@@ -201,6 +201,15 @@ test('terminal actions and event reads are refused without the control credentia
     const response = await text(await post({ ...command, expected_sequence: next }, authorized));
     assert.equal(response.status, 200, `${command.action}: ${JSON.stringify(response.body)}`);
     accepted.push(response.body);
+    // A PTY echoes the input as an output event that can land after the receipt and advance the
+    // sequence, so wait for the whole echo before reading the sequence for the next command.
+    if (command.action === 'input') {
+      const echoDeadline = Date.now() + 4000;
+      while (!outputOf(await client.terminalEvents(id)).includes(`${marker}\r\n`)) {
+        assert.ok(Date.now() < echoDeadline, 'PTY echo of the accepted input');
+        await new Promise((r) => setTimeout(r, 10));
+      }
+    }
     next = (await client.terminalQuery(id)).current_sequence;
   }
   assert.equal(accepted[0].effect.bytes, Buffer.byteLength(`${marker}\n`));
