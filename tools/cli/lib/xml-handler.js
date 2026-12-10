@@ -44,7 +44,8 @@ class XmlHandler {
    * @returns {Object} Parsed activation block
    */
   async loadActivationTemplate() {
-    console.error('Failed to load activation template:', error);
+    console.error('Failed to load activation template');
+    return null;
   }
 
   /**

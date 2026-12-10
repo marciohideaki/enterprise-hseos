@@ -1040,7 +1040,12 @@ test('prepare prints the 6 owner commands, creates untrusted boxes, and verify-p
     assert.equal(report.problems.filter((item) => item.startsWith('not-promoted:')).length, 6);
     // A prepare into a non-empty or non-$TMPDIR directory is refused.
     assert.equal(f14v4(prepareArgs(repoRoot, db, work)).status, 2);
-    assert.equal(f14v4(prepareArgs(repoRoot, db, path.join(repoRoot, 'x-prepared'))).status, 2);
+    // The child gets its own $TMPDIR so the target is outside it wherever the repository lives; both stay inside the scratch.
+    const childTmp = path.join(scratch, 'child-tmp');
+    const outside = path.join(scratch, 'outside-child-tmp');
+    fs.mkdirSync(childTmp);
+    assert.equal(f14v4(prepareArgs(repoRoot, db, outside), { TMPDIR: childTmp }).status, 2);
+    assert.equal(fs.existsSync(outside), false, 'a refused prepare creates nothing');
   } finally {
     fs.rmSync(scratch, { recursive: true, force: true });
   }

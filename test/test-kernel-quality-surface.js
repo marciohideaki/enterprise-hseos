@@ -427,3 +427,26 @@ for (const [wave, script, table] of [
     }
   });
 }
+
+test('tools and scripts reject identifiers that do not exist', async () => {
+  const eslint = new ESLint({ cwd: root });
+  for (const name of ['tools/quality-probe.js', 'tools/quality-probe.mjs', 'scripts/quality-probe.js', 'scripts/quality-probe.cjs']) {
+    const [result] = await eslint.lintText('undefinedProbeCall();\n', { filePath: path.join(root, name) });
+    assert.ok(
+      result.messages.some((message) => message.ruleId === 'no-undef' && message.severity === 2),
+      name,
+    );
+  }
+});
+
+test('compiling an agent file writes the compiled output', async (t) => {
+  const { compileAgentFile } = require('../tools/cli/lib/agent/compiler');
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'hseos-compile-'));
+  t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  const source = path.join(directory, 'probe.agent.yaml');
+  fs.copyFileSync(path.join(root, '.hseos', 'agents', 'nyx.agent.yaml'), source);
+  const result = await compileAgentFile(source);
+  assert.equal(result.outputPath, path.join(directory, 'probe.md'));
+  assert.ok(result.xml.includes('<agent'));
+  assert.equal(fs.readFileSync(result.outputPath, 'utf8'), result.xml);
+});
