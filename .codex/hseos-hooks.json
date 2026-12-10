@@ -86,7 +86,7 @@
       "event": "SessionStart",
       "matcher": "*",
       "command": "node .agents/hooks/handlers/governance-context.cjs --cache --event SessionStart",
-      "blocking": true,
+      "blocking": false,
       "description": "Invalidate emitted governance context so resumed or compacted sessions reload the capsule.",
       "fallback": "Without verified lifecycle events, omit --cache and run explicit discovery after context loss.",
       "codex_equivalent": "portable-handler-script"
@@ -106,7 +106,7 @@
       "event": "SessionEnd",
       "matcher": "*",
       "command": "node .agents/hooks/handlers/governance-context.cjs --cache --event SessionEnd",
-      "blocking": true,
+      "blocking": false,
       "description": "Invalidate emitted governance context so resumed or compacted sessions reload the capsule.",
       "fallback": "Without verified lifecycle events, omit --cache and run explicit discovery after context loss.",
       "codex_equivalent": "portable-handler-script"

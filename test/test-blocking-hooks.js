@@ -357,16 +357,224 @@ function testHandlersReadStdinContract() {
   fs.rmSync(project, { recursive: true, force: true });
 }
 
-function testNoActiveEntryUsesEnvContract() {
-  const registry = fs.readFileSync(path.join(REPO_ROOT, '.agents', 'hooks', 'registry.yaml'), 'utf8');
-  const offenders = registry.split('\n').filter((line) => /^\s*command:/.test(line) && line.includes('CLAUDE_TOOL_'));
-  assertPass(
-    'compiled registry: no hook command reads CLAUDE_TOOL_* variables',
-    offenders.length === 0,
-    offenders.join(' | ').slice(0, 200),
-  );
-  const claudeHooks = fs.readFileSync(path.join(REPO_ROOT, '.claude', 'hooks.json'), 'utf8');
-  assertPass('.claude/hooks.json: no hook command reads CLAUDE_TOOL_* variables', !claudeHooks.includes('CLAUDE_TOOL_'));
+// ---------------------------------------------------------------------------
+// Registry guard: a hook declared `blocking: true` must be able to block.
+// The checks take explicit paths so each rule is exercised against mutated
+// copies in a temp dir (negative cases) and against the real repository.
+// ---------------------------------------------------------------------------
+
+const yaml = require('yaml');
+const crypto = require('node:crypto');
+
+const COMPILED_REGISTRY = path.join(REPO_ROOT, '.agents', 'hooks', 'registry.yaml');
+const SOURCE_REGISTRY = path.join(REPO_ROOT, '.enterprise', 'governance', 'hooks', 'registry.yaml');
+const SOURCE_HANDLERS = path.join(REPO_ROOT, '.enterprise', 'governance', 'hooks', 'handlers');
+const HANDLER_REF = /\.agents\/hooks\/handlers\/([\w.-]+)/g;
+// Events where Claude Code honours a block decision (exit 2 or a decision payload).
+// Source: https://code.claude.com/docs/en/hooks.md (exit code 2 / JSON decision control per event).
+const BLOCK_CAPABLE_EVENTS = new Set([
+  'PreToolUse',
+  'UserPromptSubmit',
+  'Stop',
+  'SubagentStop',
+  'TeammateIdle',
+  'PreCompact',
+  'TaskCreated',
+  'TaskCompleted',
+]);
+const BLOCK_MECHANISM = /permissionDecision|["']?decision["']?\s*[:=]\s*["']?(?:block|deny)|exit\s+2\b|process\.exit\(2\)|exitCode\s*=\s*2/;
+
+function sha256(file) {
+  return crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+}
+
+function readHooks(registryPath) {
+  return yaml.parse(fs.readFileSync(registryPath, 'utf8')).hooks || [];
+}
+
+function handlerRefs(command) {
+  return [...String(command).matchAll(HANDLER_REF)].map((m) => m[1]);
+}
+
+/** Rule 1: no hook entry (any status) reads CLAUDE_TOOL_* variables. */
+function findEnvContractOffenders(registryPath) {
+  return readHooks(registryPath)
+    .filter((hook) => JSON.stringify(hook).includes('CLAUDE_TOOL_'))
+    .map((hook) => hook.id);
+}
+
+/** Rule 2: every active blocking hook can actually block. Returns { problems, report }. */
+function findBlockingProblems(registryPath, handlersDir) {
+  const problems = [];
+  const report = [];
+  for (const hook of readHooks(registryPath)) {
+    if (hook.status !== 'active' || hook.blocking !== true) continue;
+    if (!BLOCK_CAPABLE_EVENTS.has(hook.event)) {
+      problems.push(`${hook.id}: blocking on ${hook.event}, an event that cannot block`);
+      continue;
+    }
+    const refs = handlerRefs(hook.command);
+    const sources = refs.length > 0 ? refs.map((name) => path.join(handlersDir, name)) : [null];
+    let mechanism = null;
+    for (const source of sources) {
+      const text = source ? (fs.existsSync(source) ? fs.readFileSync(source, 'utf8') : '') : String(hook.command);
+      const found = text.match(BLOCK_MECHANISM);
+      if (found) mechanism = found[0];
+    }
+    report.push(`${hook.id} [${hook.event}] -> ${mechanism ?? 'NONE'}`);
+    if (!mechanism) problems.push(`${hook.id}: blocking:true but no block mechanism (permissionDecision/decision/exit 2)`);
+  }
+  return { problems, report };
+}
+
+/** Rule 3: handlers of active hooks exist in the compiled dir and match the source byte for byte. */
+function findHandlerProblems(registryPath, handlersDir, sourceHandlersDir) {
+  const problems = [];
+  const seen = new Set();
+  for (const hook of readHooks(registryPath)) {
+    if (hook.status !== 'active') continue;
+    for (const name of handlerRefs(hook.command)) {
+      if (seen.has(name)) continue;
+      seen.add(name);
+      const compiled = path.join(handlersDir, name);
+      const source = path.join(sourceHandlersDir, name);
+      if (!fs.existsSync(compiled)) problems.push(`${name}: compiled handler missing`);
+      else if (!fs.existsSync(source)) problems.push(`${name}: source handler missing`);
+      else if (sha256(compiled) !== sha256(source)) problems.push(`${name}: compiled handler differs from source`);
+    }
+  }
+  return problems;
+}
+
+/** Rule 4: active claude-code hooks are all in settings.hooks, inactive/pending/deprecated ones never. */
+function findAdapterProblems(registryPath, settings) {
+  const emitted = [];
+  for (const [event, groups] of Object.entries(settings.hooks || {})) {
+    for (const group of groups) for (const entry of group.hooks) emitted.push(`${event}|${group.matcher}|${entry.command}`);
+  }
+  const problems = [];
+  const expected = new Set();
+  for (const hook of readHooks(registryPath)) {
+    if (!(hook.platform_support || []).includes('claude-code')) continue;
+    const key = `${hook.event}|${hook.matcher ?? '*'}|${hook.command}`;
+    if (hook.status === 'active') {
+      expected.add(key);
+      if (!emitted.includes(key)) problems.push(`${hook.id}: active but not emitted to settings.json`);
+    } else if (
+      emitted.includes(key) &&
+      !readHooks(registryPath).some((h) => h.status === 'active' && h.event === hook.event && h.command === hook.command)
+    ) {
+      problems.push(`${hook.id}: ${hook.status} but emitted to settings.json`);
+    }
+  }
+  return problems;
+}
+
+async function compileSettings(registryPath, workDir) {
+  const { AgentCoreCompiler } = require('../tools/cli/installers/lib/core/agent-core-compiler');
+  const compiler = new AgentCoreCompiler();
+  const hooks = await compiler.writeHookRegistry(workDir, registryPath, null);
+  await compiler.writePlatformAdapters(workDir, hooks, ['claude-code']);
+  return JSON.parse(fs.readFileSync(path.join(workDir, '.claude', 'settings.json'), 'utf8'));
+}
+
+async function testRegistryGuard() {
+  const work = fs.mkdtempSync(path.join(os.tmpdir(), 'hseos-registry-guard-'));
+  try {
+    // Mutated copies live in the temp dir; the repository files are never edited.
+    const mutate = (name, transform) => {
+      const file = path.join(work, name);
+      fs.writeFileSync(file, transform(fs.readFileSync(COMPILED_REGISTRY, 'utf8')));
+      return file;
+    };
+
+    // Rule 1 — no CLAUDE_TOOL_* contract.
+    const envOffenders = [...findEnvContractOffenders(COMPILED_REGISTRY), ...findEnvContractOffenders(SOURCE_REGISTRY)];
+    assertPass('registry guard 1: no entry reads CLAUDE_TOOL_* (compiled + source)', envOffenders.length === 0, envOffenders.join(', '));
+    const claudeHooks = fs.readFileSync(path.join(REPO_ROOT, '.claude', 'hooks.json'), 'utf8');
+    assertPass('registry guard 1: .claude/hooks.json has no CLAUDE_TOOL_*', !claudeHooks.includes('CLAUDE_TOOL_'));
+    const mutatedEnv = mutate('env.yaml', (text) =>
+      text.replace('node .agents/hooks/handlers/risky-command-gate.cjs', 'echo $CLAUDE_TOOL_COMMAND'),
+    );
+    assertPass('registry guard 1 (mutation): reintroduced CLAUDE_TOOL_ is rejected', findEnvContractOffenders(mutatedEnv).length > 0);
+
+    // Rule 2 — blocking hooks can block.
+    const blocking = findBlockingProblems(COMPILED_REGISTRY, HANDLERS);
+    console.log(`  INFO  blocking entries: ${blocking.report.length}`);
+    for (const line of blocking.report) console.log(`  INFO    ${line}`);
+    assertPass('registry guard 2: every active blocking hook can block', blocking.problems.length === 0, blocking.problems.join(' | '));
+    const echoOnly = mutate('echo-gate.yaml', (text) =>
+      text.replace('node .agents/hooks/handlers/risky-command-gate.cjs', 'echo "risky command" >&2'),
+    );
+    assertPass(
+      'registry guard 2 (mutation): blocking entry that only echoes is rejected',
+      findBlockingProblems(echoOnly, HANDLERS).problems.some((p) => p.includes('risky-command-gate')),
+    );
+    const inlineExit = mutate('inline.yaml', (text) =>
+      text.replace('node .agents/hooks/handlers/risky-command-gate.cjs', 'echo "no" >&2; exit 2'),
+    );
+    assertPass(
+      'registry guard 2: inline command with exit 2 counts as a block mechanism',
+      findBlockingProblems(inlineExit, HANDLERS).problems.every((p) => !p.includes('risky-command-gate')),
+    );
+
+    // Rule 3 — handlers exist and equal the source.
+    const handlerProblems = findHandlerProblems(COMPILED_REGISTRY, HANDLERS, SOURCE_HANDLERS);
+    assertPass('registry guard 3: handlers exist and match the source', handlerProblems.length === 0, handlerProblems.join(' | '));
+    const copyDir = path.join(work, 'handlers');
+    fs.mkdirSync(copyDir);
+    for (const name of fs.readdirSync(HANDLERS)) fs.copyFileSync(path.join(HANDLERS, name), path.join(copyDir, name));
+    fs.appendFileSync(path.join(copyDir, 'risky-command-gate.cjs'), '\n');
+    assertPass(
+      'registry guard 3 (mutation): a changed compiled handler is rejected',
+      findHandlerProblems(COMPILED_REGISTRY, copyDir, SOURCE_HANDLERS).some((p) => p.includes('differs')),
+    );
+    fs.rmSync(path.join(copyDir, 'claude-md-guard.sh'));
+    assertPass(
+      'registry guard 3 (mutation): a missing compiled handler is rejected',
+      findHandlerProblems(COMPILED_REGISTRY, copyDir, SOURCE_HANDLERS).some((p) => p.includes('missing')),
+    );
+
+    // Rule 4 — the Claude Code adapter emits every active hook and no other.
+    const compileDir = path.join(work, 'compile');
+    fs.mkdirSync(compileDir);
+    const settings = await compileSettings(SOURCE_REGISTRY, compileDir);
+    const adapterProblems = findAdapterProblems(COMPILED_REGISTRY, settings);
+    assertPass(
+      'registry guard 4: settings.json emits all active claude-code hooks',
+      adapterProblems.length === 0,
+      adapterProblems.join(' | '),
+    );
+    const trimmed = structuredClone(settings);
+    trimmed.hooks.PreToolUse = trimmed.hooks.PreToolUse.map((group) => ({
+      ...group,
+      hooks: group.hooks.filter((entry) => !entry.command.includes('risky-command-gate')),
+    }));
+    assertPass(
+      'registry guard 4 (mutation): an active hook missing from settings.json is rejected',
+      findAdapterProblems(COMPILED_REGISTRY, trimmed).some((p) => p.includes('not emitted')),
+    );
+    const extra = structuredClone(settings);
+    extra.hooks.PreToolUse.push({ matcher: 'Bash', hooks: [{ type: 'command', command: 'bash .agents/hooks/handlers/rtk-rewrite.sh' }] });
+    assertPass(
+      'registry guard 4 (mutation): an inactive hook emitted to settings.json is rejected',
+      findAdapterProblems(COMPILED_REGISTRY, extra).some((p) => p.includes('emitted')),
+    );
+  } finally {
+    fs.rmSync(work, { recursive: true, force: true });
+  }
+
+  // Smoke: the compiled gate is wired to behaviour (deny / ask / allow / fail closed).
+  const smoke = [
+    [bashPayload('git push --force origin master'), 'deny'],
+    [bashPayload('rm -rf build'), 'ask'],
+    [bashPayload('ls'), 'allow'],
+    ['{not json', 'ask'],
+  ];
+  for (const [input, expected] of smoke) {
+    const { decision } = gateDecision(input);
+    assertPass(`registry guard smoke: risky-command-gate → ${expected}`, (decision ? decision.permissionDecision : 'allow') === expected);
+  }
 }
 
 console.log('blocking-hooks behavior tests');
@@ -378,8 +586,14 @@ testClaudeMdGuard();
 testAdoBranchGuard();
 testRiskyCommandGate();
 testHandlersReadStdinContract();
-testNoActiveEntryUsesEnvContract();
 fs.rmSync(emptyProjectDir, { recursive: true, force: true });
 
-console.log(`\nBlocking-hook tests: ${passed} passed, ${failed} failed`);
-process.exit(failed === 0 ? 0 : 1);
+testRegistryGuard()
+  .catch((error) => {
+    console.error(`  FAIL  registry guard crashed - ${error.stack}`);
+    failed++;
+  })
+  .then(() => {
+    console.log(`\nBlocking-hook tests: ${passed} passed, ${failed} failed`);
+    process.exit(failed === 0 ? 0 : 1);
+  });
