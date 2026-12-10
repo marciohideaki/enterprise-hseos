@@ -2010,6 +2010,10 @@ class Installer {
     await this.ideManager.ensureInitialized();
     const cleanupOptions = { isUninstall: true, silent: options.silent };
     const ideList = existingInstall.ides || [];
+    if (ideList.length === 0 || ideList.includes('claude-code')) {
+      const { removeClaudeManagedHooks } = require('./agent-core-compiler/adapters/claude-code');
+      await removeClaudeManagedHooks(projectDir);
+    }
     if (ideList.length > 0) {
       return this.ideManager.cleanupByList(projectDir, ideList, cleanupOptions);
     }

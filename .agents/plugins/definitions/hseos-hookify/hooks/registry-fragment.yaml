@@ -5,7 +5,7 @@ hooks:
     event: PostToolUse
     matcher: Write|Edit
     type: command
-    command: bash .agents/hooks/handlers/hookify-validate.sh "$CLAUDE_TOOL_FILE_PATH"
+    command: bash .agents/hooks/handlers/hookify-validate.sh
     blocking: false
     status: active
     description: Validates that any new hook handlers follow the neutral registry pattern

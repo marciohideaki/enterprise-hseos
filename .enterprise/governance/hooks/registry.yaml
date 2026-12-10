@@ -34,7 +34,7 @@ hooks:
     event: PreToolUse
     matcher: Write|Edit
     type: command
-    command: bash .agents/hooks/handlers/claude-md-guard.sh "$CLAUDE_TOOL_FILE_PATH"
+    command: bash .agents/hooks/handlers/claude-md-guard.sh
     timeout: 3
     blocking: true
     status: active
@@ -46,35 +46,35 @@ hooks:
     event: PreToolUse
     matcher: Edit
     type: command
-    command: if [[ -f "$CLAUDE_TOOL_FILE_PATH" ]]; then cp "$CLAUDE_TOOL_FILE_PATH" "$CLAUDE_TOOL_FILE_PATH.bak.$(date +%s)" 2>/dev/null || true; fi
+    command: 'F="$(jq -r ".tool_input.file_path // empty" 2>/dev/null)"; if [[ -n "$F" && -f "$F" ]]; then cp "$F" "$F.bak.$(date +%s)" 2>/dev/null || true; fi'
     timeout: null
     blocking: true
-    status: active
-    description: Backup file before any Edit operation
+    status: inactive
+    description: "Backup file before any Edit operation. DISABLED (D7, owner 2026-12-10): active, it would scatter .bak.* files in every installed project; input contract already reads stdin so re-enabling is safe."
     platform_support:
       - claude-code
     fallback: Use repository scripts or quality gates when the target platform has no native hook event.
-  - id: pretooluse-bash-warn-on-high-risk-bash-commands
+  - id: pretooluse-bash-risky-command-gate
     event: PreToolUse
     matcher: Bash
     type: command
-    command: if echo "$CLAUDE_TOOL_COMMAND" | grep -qE '^(git push|git reset --hard|rm -rf|git branch -[Dd])'; then echo '[HSEOS] High-risk command intercepted — confirm this is intentional' >&2; fi
-    timeout: null
+    command: node .agents/hooks/handlers/risky-command-gate.cjs
+    timeout: 5
     blocking: true
     status: active
-    description: Warn on high-risk bash commands
+    description: "Risky command gate: analyses the whole Bash command (chained, piped, substituted, bash -c) and denies force-push/delete of main|master|develop, asks before other force-push, reset --hard, clean -f, rm -rf, branch -D and working-tree discards. Fails closed (ask) on invalid input. Node-only, no jq dependency."
     platform_support:
       - claude-code
-    fallback: Use repository scripts or quality gates when the target platform has no native hook event.
+    fallback: Review destructive git/rm commands manually when the target platform has no native hook event.
   - id: posttooluse-edit-auto-format-python-black-and-js-ts-prettier-after-edit
     event: PostToolUse
     matcher: Edit
     type: command
-    command: FILE="$CLAUDE_TOOL_FILE_PATH"; if [[ "$FILE" == *.py ]] && command -v black &>/dev/null; then black "$FILE" 2>/dev/null || true; elif [[ "$FILE" == *.js || "$FILE" == *.ts || "$FILE" == *.jsx || "$FILE" == *.tsx ]] && command -v prettier &>/dev/null; then prettier --write "$FILE" 2>/dev/null || true; fi
+    command: 'FILE="$(jq -r ".tool_input.file_path // empty" 2>/dev/null)"; if [[ "$FILE" == *.py ]] && command -v black &>/dev/null; then black "$FILE" 2>/dev/null || true; elif [[ "$FILE" == *.js || "$FILE" == *.ts || "$FILE" == *.jsx || "$FILE" == *.tsx ]] && command -v prettier &>/dev/null; then prettier --write "$FILE" 2>/dev/null || true; fi'
     timeout: null
     blocking: false
-    status: active
-    description: Auto-format Python (black) and JS/TS (prettier) after Edit
+    status: inactive
+    description: "Auto-format Python (black) and JS/TS (prettier) after Edit. DISABLED (D7b, Commander): active, it would rewrite user files in every installed project; input contract already reads stdin so re-enabling is safe."
     platform_support:
       - claude-code
     fallback: Use repository scripts or quality gates when the target platform has no native hook event.
@@ -82,7 +82,7 @@ hooks:
     event: PostToolUse
     matcher: "*"
     type: command
-    command: CLAUDE_HOOK_EVENT=PostToolUse bash $(git rev-parse --show-toplevel 2>/dev/null)/scripts/governance/state-emit-hook.sh PostToolUse "$CLAUDE_TOOL_NAME" 2>/dev/null || true
+    command: CLAUDE_HOOK_EVENT=PostToolUse bash $(git rev-parse --show-toplevel 2>/dev/null)/scripts/governance/state-emit-hook.sh PostToolUse 2>/dev/null || true
     timeout: null
     blocking: false
     status: active
@@ -132,7 +132,7 @@ hooks:
     type: command
     command: node .agents/hooks/handlers/governance-context.cjs --cache --event SessionStart
     timeout: 5
-    blocking: true
+    blocking: false
     status: active
     description: Invalidate emitted governance context so resumed or compacted sessions reload the capsule.
     platform_support:
@@ -156,7 +156,7 @@ hooks:
     type: command
     command: node .agents/hooks/handlers/governance-context.cjs --cache --event SessionEnd
     timeout: 5
-    blocking: true
+    blocking: false
     status: active
     description: Invalidate emitted governance context so resumed or compacted sessions reload the capsule.
     platform_support:
@@ -190,7 +190,7 @@ hooks:
     event: PostToolUse
     matcher: Write|Edit
     type: command
-    command: bash .agents/hooks/handlers/plan-lint.sh "$CLAUDE_TOOL_FILE_PATH"
+    command: bash .agents/hooks/handlers/plan-lint.sh
     timeout: null
     blocking: false
     status: active
@@ -250,7 +250,7 @@ hooks:
     event: PreToolUse
     matcher: Grep|Glob
     type: command
-    command: bash .agents/hooks/handlers/code-index-guard.sh "$CLAUDE_TOOL_NAME"
+    command: bash .agents/hooks/handlers/code-index-guard.sh
     timeout: 3
     blocking: true
     status: active
@@ -262,7 +262,7 @@ hooks:
     event: PostToolUse
     matcher: Write|Edit
     type: command
-    command: bash .agents/hooks/handlers/code-index-post-edit.sh "$CLAUDE_TOOL_FILE_PATH"
+    command: bash .agents/hooks/handlers/code-index-post-edit.sh
     timeout: null
     blocking: false
     status: active
@@ -310,7 +310,7 @@ hooks:
     event: PostToolUse
     matcher: Write|Edit
     type: command
-    command: bash .agents/hooks/handlers/ado-on-plan-write.sh "$CLAUDE_TOOL_FILE_PATH"
+    command: bash .agents/hooks/handlers/ado-on-plan-write.sh
     timeout: 5
     blocking: false
     status: active

@@ -4,9 +4,11 @@
 # Authority: Enterprise Constitution > observability
 # Best-effort write: never blocks tool execution. Failure is silent.
 #
-# Env vars (passed by Claude Code):
-#   CLAUDE_TOOL_NAME           Tool that fired the hook (Edit, Bash, ...)
-#   CLAUDE_TOOL_FILE_PATH      Edited file (when applicable)
+# Input (Claude Code contract): JSON on stdin; `tool_name` is the tool that
+# fired the hook (Edit, Bash, ...). The positional argument $2 is a legacy
+# fallback used only when stdin carries no tool name.
+#
+# Env vars:
 #   CLAUDE_HOOK_EVENT          PreToolUse | PostToolUse | SessionStart | Stop
 #
 # Env vars (set by skill/CLI on enter):
@@ -19,7 +21,11 @@
 set -u  # strict on undefined; allow non-zero exits to fall through silently
 
 HOOK_EVENT="${CLAUDE_HOOK_EVENT:-${1:-unknown}}"
-TOOL_NAME="${CLAUDE_TOOL_NAME:-${2:-unknown}}"
+TOOL_NAME=""
+if [[ ! -t 0 ]] && command -v jq >/dev/null 2>&1; then
+  TOOL_NAME="$(jq -r '.tool_name // empty' 2>/dev/null || true)"
+fi
+TOOL_NAME="${TOOL_NAME:-${2:-unknown}}"
 RUN_ID="${HSEOS_CURRENT_RUN_ID:-}"
 TASK_ID="${HSEOS_CURRENT_TASK:-}"
 AGENT="${HSEOS_CURRENT_AGENT:-}"

@@ -10,7 +10,8 @@ source "${SCRIPT_DIR}/_ado-lib.sh"
 is_ado_enabled || exit 0
 
 # Only process git push commands
-COMMAND="${CLAUDE_TOOL_COMMAND:-}"
+read_hook_input
+COMMAND="$(hook_field '.tool_input.command')"
 echo "$COMMAND" | grep -qE "^\s*git\s+push" || exit 0
 
 # Extract the branch being pushed to

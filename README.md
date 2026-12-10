@@ -217,7 +217,7 @@ See the [W4 guide](docs/evolution/w4/README.md) and
 This sets up:
 
 - `.claude/commands/` — agent commands as Claude Code slash commands (one file per agent + helpers)
-- `.claude/hooks.json` — Claude Code `PreToolUse` / `UserPromptSubmit` hooks (skill suggestion, CLAUDE.md guard, SWARM gate)
+- `.claude/settings.json` (`hooks` key, merged with your own) — Claude Code `PreToolUse` / `UserPromptSubmit` hooks (skill suggestion, CLAUDE.md guard, SWARM gate), registered where Claude Code reads them; `.claude/hooks.json` records the managed set
 - `.codex/config.toml` + `.codex/hseos-hooks.json` — Codex adapter (when `codex` is in `--tools`)
 - `.hseos/` — agent configurations, workflow definitions, local config, install manifest
 - `.agents/` — vendor-neutral source: `instructions/PROJECT.md`, `skills/<skill>/SKILL.md`, hook + command registries
@@ -732,7 +732,7 @@ O terminal W0–W5 está fechado com o veredito TERMINAL PRONTO COM GATES DECLAR
 
 O instalador cria, por padrão:
 
-- `.claude/commands/` + `.claude/hooks.json` (quando `claude-code` está nos adapters)
+- `.claude/commands/` + hooks em `.claude/settings.json` (onde o Claude Code os lê; `.claude/hooks.json` registra o conjunto gerenciado) (quando `claude-code` está nos adapters)
 - `.codex/config.toml` + `.codex/hseos-hooks.json` (quando `codex` está nos adapters)
 - `.hseos/` (config, módulos, manifest de instalação)
 - `.agents/` (skills, hooks registry, `instructions/PROJECT.md`)
