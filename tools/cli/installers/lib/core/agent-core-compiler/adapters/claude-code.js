@@ -9,7 +9,11 @@
  *   sources   — { skills, agents } compiled by the agent-core pipeline
  *
  * Emits, per `.agents/adapters/claude-code.yaml`:
- *   - .claude/hooks.json      active hooks grouped by event/matcher
+ *   - .claude/settings.json   `hooks` key: the active hooks, merged into the user's
+ *                            file (Claude Code reads hooks from settings, not from
+ *                            .claude/hooks.json)
+ *   - .claude/hooks.json      registry of the managed hook set (what HSEOS last
+ *                            wrote), used to tell managed entries from user ones
  *   - .claude/skills/<n>/SKILL.md   the `skills_link` surface
  *   - .claude/agents/<n>.md         the `subagents` surface
  *
@@ -67,6 +71,106 @@ function buildClaudeHooksJson(hooks) {
   }
 
   return { hooks: grouped };
+}
+
+function collectHookCommands(doc) {
+  const commands = new Set();
+  const section = doc && typeof doc === 'object' && doc.hooks && typeof doc.hooks === 'object' ? doc.hooks : {};
+  for (const groups of Object.values(section)) {
+    if (!Array.isArray(groups)) continue;
+    for (const group of groups) {
+      if (!Array.isArray(group?.hooks)) continue;
+      for (const h of group.hooks) if (h?.command) commands.add(h.command);
+    }
+  }
+  return commands;
+}
+
+/** Remove from a settings `hooks` object every entry whose command is managed. */
+function stripManagedHooks(hooksSection, managed) {
+  const result = {};
+  for (const [event, groups] of Object.entries(hooksSection || {})) {
+    if (!Array.isArray(groups)) {
+      result[event] = groups;
+      continue;
+    }
+    const keptGroups = [];
+    for (const group of groups) {
+      if (!Array.isArray(group?.hooks)) {
+        keptGroups.push(group);
+        continue;
+      }
+      const kept = group.hooks.filter((h) => !(h?.command && managed.has(h.command)));
+      if (kept.length > 0) keptGroups.push({ ...group, hooks: kept });
+    }
+    if (keptGroups.length > 0) result[event] = keptGroups;
+  }
+  return result;
+}
+
+async function readManagedCommands(root) {
+  const file = path.join(root, '.claude', 'hooks.json');
+  if (!(await fs.pathExists(file))) return new Set();
+  try {
+    return collectHookCommands(JSON.parse(await fs.readFile(file, 'utf8')));
+  } catch {
+    return new Set();
+  }
+}
+
+/**
+ * Register the managed hooks in `.claude/settings.json` (`hooks` key), where
+ * Claude Code reads them. User entries survive; managed entries (commands in the
+ * previous or current managed set) are replaced. Idempotent.
+ */
+async function writeClaudeSettingsHooks(root, claudeHooksJson, previousManaged) {
+  const settingsPath = path.join(root, '.claude', 'settings.json');
+  const doc = await readJsonObject(settingsPath);
+  if (!doc) {
+    console.warn('[agent-core] .claude/settings.json is not a valid JSON object; hooks not registered');
+    return false;
+  }
+  const managed = new Set([...previousManaged, ...collectHookCommands(claudeHooksJson)]);
+  const hooksSection = stripManagedHooks(doc.hooks && typeof doc.hooks === 'object' ? doc.hooks : {}, managed);
+  for (const [event, groups] of Object.entries(claudeHooksJson.hooks)) {
+    const target = (hooksSection[event] = Array.isArray(hooksSection[event]) ? hooksSection[event] : []);
+    for (const group of groups) {
+      const entries = group.hooks.map(({ description: _description, ...entry }) => entry);
+      const existing = target.find((g) => g?.matcher === group.matcher && Array.isArray(g.hooks));
+      if (existing) existing.hooks.push(...entries);
+      else target.push({ matcher: group.matcher, hooks: entries });
+    }
+  }
+  const next = { ...doc };
+  if (Object.keys(hooksSection).length > 0) next.hooks = hooksSection;
+  else delete next.hooks;
+  if (Object.keys(next).length === 0 && !(await fs.pathExists(settingsPath))) return false;
+  await fs.ensureDir(path.dirname(settingsPath));
+  await fs.writeFile(settingsPath, `${JSON.stringify(next, null, 2)}\n`, 'utf8');
+  return true;
+}
+
+/**
+ * Uninstall: drop only the managed hook entries from `.claude/settings.json`
+ * and remove the registry. A settings file left empty is rewritten as `{}`.
+ */
+async function removeClaudeManagedHooks(root) {
+  const managed = await readManagedCommands(root);
+  const settingsPath = path.join(root, '.claude', 'settings.json');
+  let removed = false;
+  if (managed.size > 0) {
+    const doc = await readJsonObject(settingsPath);
+    if (doc && doc.hooks && typeof doc.hooks === 'object') {
+      const hooksSection = stripManagedHooks(doc.hooks, managed);
+      const next = { ...doc };
+      if (Object.keys(hooksSection).length > 0) next.hooks = hooksSection;
+      else delete next.hooks;
+      await fs.writeFile(settingsPath, `${JSON.stringify(next, null, 2)}\n`, 'utf8');
+      removed = true;
+    }
+  }
+  await fs.remove(path.join(root, '.claude', 'hooks.json'));
+  return removed;
 }
 
 function portableName(value) {
@@ -243,7 +347,9 @@ async function writePlatformAdapters(root, hooks, platforms, sources = {}) {
 
   const claudeHooksJson = buildClaudeHooksJson(hooks);
   const targetHooksPath = path.join(root, '.claude', 'hooks.json');
+  const previousManaged = await readManagedCommands(root);
   await fs.ensureDir(path.dirname(targetHooksPath));
+  await writeClaudeSettingsHooks(root, claudeHooksJson, previousManaged);
   await fs.writeFile(targetHooksPath, JSON.stringify(claudeHooksJson, null, 2), 'utf8');
 
   await writeClaudeSkills(root, sources.skills);
@@ -253,6 +359,7 @@ async function writePlatformAdapters(root, hooks, platforms, sources = {}) {
 
 module.exports = {
   writePlatformAdapters,
+  removeClaudeManagedHooks,
   buildClaudeHooksJson,
   writeClaudeSkills,
   writeClaudeAgents,

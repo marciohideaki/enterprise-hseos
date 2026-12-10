@@ -161,22 +161,20 @@ async function testAuditAdapterDrift() {
       }),
     );
 
-    // Emit hooks.json WITHOUT the plan-lint hook to simulate drift
-    fs.writeFileSync(path.join(claudeDir, 'hooks.json'), JSON.stringify({ hooks: {} }));
+    // hooks.json (the managed registry) lists the hook but settings.json — the surface Claude Code reads — does not
+    const present = { hooks: { PostToolUse: [{ matcher: 'Write|Edit', hooks: [{ type: 'command', command: cmd }] }] } };
+    fs.writeFileSync(path.join(claudeDir, 'hooks.json'), JSON.stringify(present));
+    fs.writeFileSync(path.join(claudeDir, 'settings.json'), JSON.stringify({ permissions: {} }));
 
     const resultDrift = await runAudit(dir);
     const driftCheck = resultDrift.checks.find((c) => c.id && c.id.includes('plan-lint'));
-    assertPass('audit detects adapter drift for missing hook', Boolean(driftCheck && !driftCheck.ok), JSON.stringify(driftCheck));
-
-    // Now emit hooks.json WITH the plan-lint hook
-    fs.writeFileSync(
-      path.join(claudeDir, 'hooks.json'),
-      JSON.stringify({
-        hooks: {
-          PostToolUse: [{ matcher: 'Write|Edit', hooks: [{ type: 'command', command: cmd }] }],
-        },
-      }),
+    assertPass(
+      'audit detects drift when the hook is only in hooks.json, not settings.json',
+      Boolean(driftCheck && !driftCheck.ok && driftCheck.details.includes('.claude/settings.json')),
+      JSON.stringify(driftCheck),
     );
+
+    fs.writeFileSync(path.join(claudeDir, 'settings.json'), JSON.stringify(present));
 
     const resultClean = await runAudit(dir);
     const cleanCheck = resultClean.checks.find((c) => c.id && c.id.includes('plan-lint'));
@@ -203,6 +201,35 @@ async function testDoctorFullProject() {
       result.checks.some((c) => c.id === 'sandbox_runtime' && c.ok),
       JSON.stringify(result.checks),
     );
+  });
+}
+
+async function testDoctorRequiresClaudeSettingsHooks() {
+  await withTempDir(async (dir) => {
+    scaffoldMinimalProject(dir);
+    fs.writeFileSync(
+      path.join(dir, '.agents', 'manifest.yaml'),
+      yaml.stringify({ version: '2.0', skills: [], platforms: ['claude-code'] }),
+    );
+    fs.mkdirSync(path.join(dir, '.claude'), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'CLAUDE.md'), '# Adapter entrypoint\n');
+    const hooks = { hooks: { PreToolUse: [{ matcher: '*', hooks: [{ type: 'command', command: 'bash x.sh' }] }] } };
+    fs.writeFileSync(path.join(dir, '.claude', 'hooks.json'), JSON.stringify(hooks));
+
+    const missing = (await runDoctor(dir)).checks.find((c) => c.id === 'adapters_compiled');
+    assertPass(
+      'doctor fails when hooks.json has hooks but settings.json is missing',
+      Boolean(missing && !missing.ok && missing.details.includes('.claude/settings.json')),
+      JSON.stringify(missing),
+    );
+
+    fs.writeFileSync(path.join(dir, '.claude', 'settings.json'), JSON.stringify({ permissions: {} }));
+    const noKey = (await runDoctor(dir)).checks.find((c) => c.id === 'adapters_compiled');
+    assertPass('doctor fails when settings.json has no hooks key', Boolean(noKey && !noKey.ok), JSON.stringify(noKey));
+
+    fs.writeFileSync(path.join(dir, '.claude', 'settings.json'), JSON.stringify(hooks));
+    const ok = (await runDoctor(dir)).checks.find((c) => c.id === 'adapters_compiled');
+    assertPass('doctor passes when settings.json registers the hooks', Boolean(ok?.ok), JSON.stringify(ok));
   });
 }
 
@@ -362,6 +389,7 @@ async function run() {
   await testAuditTriangularVerdicts();
   await testDoctorFullProject();
   await testDoctorWithoutSelectedPlatformAdapters();
+  await testDoctorRequiresClaudeSettingsHooks();
   await testDoctorRequiresEverySelectedPlatformAdapter();
   await testDoctorMissingPaths();
   await testDoctorSkillsConsistency();
