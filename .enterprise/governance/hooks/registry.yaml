@@ -132,7 +132,7 @@ hooks:
     type: command
     command: node .agents/hooks/handlers/governance-context.cjs --cache --event SessionStart
     timeout: 5
-    blocking: true
+    blocking: false
     status: active
     description: Invalidate emitted governance context so resumed or compacted sessions reload the capsule.
     platform_support:
@@ -156,7 +156,7 @@ hooks:
     type: command
     command: node .agents/hooks/handlers/governance-context.cjs --cache --event SessionEnd
     timeout: 5
-    blocking: true
+    blocking: false
     status: active
     description: Invalidate emitted governance context so resumed or compacted sessions reload the capsule.
     platform_support:
