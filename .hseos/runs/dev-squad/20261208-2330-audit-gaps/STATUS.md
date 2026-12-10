@@ -1,42 +1,28 @@
 # STATUS — run `20261208-2330-audit-gaps`
 
-Base: `40182ab1`. Plano: `PLAN.md`. Ordem de merge: W5 → W1 → W2 → W4 → W3.
+Base: `40182ab1`. Plano: `PLAN.md` (versão aprovada; adendo de execução de 2026-12-10 na cópia de trabalho do Commander).
+Ordem de merge: W5 → W2 → W1 → W4 → W3.
 
 | Gate | Estado |
 |---|---|
 | G2 (plano) | aprovado pelo owner em 2026-12-08, com D1–D6 conforme recomendações |
-| T1.0 (verificação `/hooks` pelo owner) | pendente |
-| D7 (hook "backup antes de Edit" ao ativar hooks reais) | pendente de decisão do owner |
-| G4 (abertura dos PRs) | pendente: owner decide quem abre |
+| Autonomia | owner, 2026-12-10: "prossiga com autonomia conforme as recomendações"; PRs abertos pelo Commander, merge só do owner |
+| T1.0 | resolvido por evidência executada (Claude Code 2.1.341): hook declarado só em `.claude/hooks.json` do projeto não roda |
+| D7 / D7b | hooks de backup e de auto-format desativados (`inactive`) na W1 |
+| D8 | orçamento do pacote +3 entradas (W1) |
+| D9 | este repositório não versiona `.claude/settings.json` com hooks nesta run |
 
-## Onda W5 — `feature/audit-gaps-w5-tests` — fechada, aguardando PR
-
-| Task | Commit | Estado |
+| Onda | Branch | Estado |
 |---|---|---|
-| T5.3 `no-undef` em `tools/**` e `scripts/**` | `081f4b0b` | integrada |
-| T5.1 `test-f14v4.js` independente do checkout | `e0689a09` | integrada |
-| T5.2 intermitência de `test-terminal-api.js:108` | `9de15c92` | integrada |
-
-Relatório: `WAVE-W5-REPORT.md`.
-
-## Onda W2 — `feature/audit-gaps-w2-isolation` — em execução
-
-| Task | Commit | Estado |
-|---|---|---|
-| T2.1 `hseos sandbox executor-check` | `dbb6d7d3` | integrada na branch da onda |
-| T2.2 recusa sem isolamento (teste) | `8fa887a9` | integrada na branch da onda |
-| T2.4 cliente morto abruptamente (teste) | — | pronta; validação governada em execução |
-| T2.3 F07 como dependência no gate de prontidão | — | em execução |
-
-## Ondas W1, W4 e W3 — não iniciadas
-
-W1 depende de T1.0 e D7. W3 fecha por último (texto final do README depende de W1 e W2).
+| W5 testes e lint | `feature/audit-gaps-w5-tests` | mergeada na `master` (PR #329, `8274312c`, autorizada pelo owner); tag `hseos-audit-gaps-w5` |
+| W2 isolamento | `feature/audit-gaps-w2-isolation` | tasks integradas e `master` incorporada; PR aberto pelo Commander — ver `WAVE-W2-REPORT.md` |
+| W1 hooks | `feature/audit-gaps-w1-hooks` | T1.1 integrada; T1.2 em validação; T1.3 especificada |
+| W4 constituição | — | não iniciada (empilhada sobre a W1) |
+| W3 docs | `feature/audit-gaps-w3-docs` | T3.1 (gate de alegações de docs) integrada; prosa do README por último |
 
 ## Backlog aberto pela run (fora do escopo)
 
-- `compileAgent` assíncrono chamado sem `await` em `tools/cli/installers/lib/custom/handler.js:330` e
-  `tools/cli/lib/agent/installer.js:206` (lido, não executado).
-- Após um `resume` recusado por falta de isolamento, um novo `resume` daria `CONTROL_OUTCOME_UNCERTAIN` até `cancel`/`reconcile`,
-  mesmo com o host corrigido (hipótese por leitura do código; não testada).
-- Toda task que altere `tools/cli/command-manifest.json` ou `package.json` exige regenerar o ensaio da F14 v4 em modo fixture
-  (o hash de confirmação cobre esses arquivos; OG-11).
+- `compileAgent` assíncrono chamado sem `await` em `tools/cli/installers/lib/custom/handler.js:330` e `tools/cli/lib/agent/installer.js:206` (lido, não executado).
+- Após um `resume` recusado por falta de isolamento, um novo `resume` daria `CONTROL_OUTCOME_UNCERTAIN` até `cancel`/`reconcile` (hipótese por leitura; não testada).
+- Toda task que altere `tools/cli/command-manifest.json` ou `package.json` exige regenerar o ensaio da F14 v4 em modo fixture (OG-11).
+- Ids de task entram na mensagem de merge do `worktree-manager.sh`; não usar nome de fornecedor no id (o hook de commit-msg recusa).

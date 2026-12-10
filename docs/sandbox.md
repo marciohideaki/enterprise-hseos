@@ -65,3 +65,12 @@ A backend that makes the workspace read-only even with the explicit temporary
 approved [ADR-0040](../.enterprise/.specs/decisions/ADR-0040-disposable-engineering-execution.md)
 requires an explicit boundary decision if the adopted backend cannot satisfy the
 engineering contract. No active execution policy is changed by this command.
+
+## Engineering task executor prerequisites
+
+`hseos sandbox executor-check --json` probes the bubblewrap and cgroup v2 executor
+that engineering tasks use, not `ai-jail`. It runs fixed commands in a disposable
+workspace and exits 0 (`ready`) or 2 (`blocked`). `workspace_read_only` requires
+the workspace to stay unwritable and unchanged; `artifact_write` is confirmed by the
+host in the executor's only writable directory. It never grants operational
+authorization.

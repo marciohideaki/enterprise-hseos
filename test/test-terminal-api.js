@@ -1,7 +1,8 @@
 'use strict';
 const assert = require('node:assert/strict');
 const { randomUUID } = require('node:crypto');
-const { execFile } = require('node:child_process');
+const { execFile, spawn } = require('node:child_process');
+const http = require('node:http');
 const { promisify } = require('node:util');
 const test = require('node:test');
 const { fixture } = require('./helpers/engineering-project');
@@ -400,3 +401,248 @@ for (const prior of [false, true]) {
     assert.equal(output.listenerCount('resize'), 0);
   });
 }
+
+// Real control server with one PTY terminal running `program`; used by the abrupt client death scenarios.
+async function liveTerminal(t, program) {
+  const project = fixture(t, { files: { 'main.py': program }, entry: 'main.py', runtime: 'python' });
+  const control = new EngineeringControl({ workspaces: [project.root] });
+  const credential = 'ephemeral-terminal-abrupt-client-fixture-only';
+  const server = await startControlServer({ control, credential });
+  const client = new ControlClient({ url: server.url, credential });
+  t.after(async () => {
+    await server.close();
+    await control.terminals.shutdown();
+    control.close();
+    control.handle.cleanup();
+  });
+  const task = randomUUID(),
+    id = randomUUID();
+  await client.execute({
+    schema_version: 1,
+    command_id: randomUUID(),
+    resource_id: task,
+    expected_sequence: 0,
+    action: 'create',
+    input: { contract: control.prepare(project.contract), responses: [] },
+  });
+  await client.terminal({
+    schema_version: 1,
+    command_id: randomUUID(),
+    resource_id: id,
+    expected_sequence: 0,
+    action: 'open',
+    input: { task_id: task, command_id: 'check', mode: 'pty' },
+  });
+  return { control, credential, server, client, id };
+}
+
+async function until(condition, label) {
+  const deadline = Date.now() + 30_000;
+  for (;;) {
+    const value = await condition();
+    if (value) return value;
+    assert.ok(Date.now() < deadline, `timed out waiting for ${label}`);
+    await new Promise((r) => setTimeout(r, 10));
+  }
+}
+
+const decodeOutput = (rows) =>
+  rows
+    .filter((r) => r.payload.kind === 'output')
+    .map((r) => Buffer.from(r.payload.data, 'base64').toString())
+    .join('');
+
+const inputCommand = (id, sequence, line) => ({
+  schema_version: 1,
+  command_id: randomUUID(),
+  resource_id: id,
+  expected_sequence: sequence,
+  action: 'input',
+  input: { data: Buffer.from(`${line}\n`).toString('base64') },
+});
+
+// Answers each line in upper case, so a reply is distinguishable from the PTY echo of the input.
+const ANSWER_LINES = `import sys
+print('ready;',flush=True)
+for line in sys.stdin:
+    print('got:'+line.strip().upper()+';',flush=True)
+`;
+
+test('SIGKILL of an attached CLI client leaves the terminal running with a gapless event cursor', async (t) => {
+  // The program advances only on input: it stops after the first tick until another line releases the rest.
+  const { credential, server, client, id } = await liveTerminal(
+    t,
+    `import sys
+print('ready;',flush=True)
+sys.stdin.readline()
+print('tick-01;',flush=True)
+sys.stdin.readline()
+for n in range(2,21):
+    print('tick-%02d;'%n,flush=True)
+print('done;',flush=True)
+for line in sys.stdin:
+    print('got:'+line.strip().upper()+';',flush=True)
+`,
+  );
+  const output = async () => decodeOutput((await client.terminalEvents(id, { limit: 1000 })).events);
+  await until(async () => (await output()).includes('ready;'), 'program start');
+
+  const attached = spawn(
+    process.execPath,
+    ['tools/cli/hseos-cli.js', 'control', 'terminal-attach', '--url', server.url, '--resource', id],
+    {
+      env: { ...process.env, HSEOS_CONTROL_CREDENTIAL: credential },
+      stdio: ['pipe', 'pipe', 'pipe'],
+    },
+  );
+  const exited = new Promise((resolve) => attached.once('exit', (code, signal) => resolve({ code, signal })));
+  t.after(async () => {
+    attached.kill('SIGKILL');
+    await exited;
+  });
+  let seen = '',
+    errors = '';
+  attached.stdout.on('data', (b) => (seen += b));
+  attached.stderr.on('data', (b) => (errors += b));
+  const clientSaw = (text) =>
+    until(() => {
+      assert.equal(attached.exitCode, null, `attach client exited early: ${errors}`);
+      return seen.includes(text);
+    }, `attach client to receive ${text}`);
+  await clientSaw('ready;');
+  attached.stdin.write('go\n');
+  await clientSaw('tick-01;');
+  // The program is now blocked on stdin; wait until the client's input has its receipt so the sequence is stable.
+  await until(async () => {
+    const { events } = await client.terminalEvents(id, { limit: 1000 });
+    return (
+      decodeOutput(events).includes('tick-01;\r\n') && events.some((r) => r.payload.kind === 'receipt' && r.payload.action === 'input')
+    );
+  }, 'the attached client input to settle');
+
+  const known = await client.terminalEvents(id, { limit: 1000 });
+  assert.equal(attached.kill('SIGKILL'), true);
+  assert.deepEqual(await exited, { code: null, signal: 'SIGKILL' });
+  assert.equal((await output()).includes('tick-02;'), false, 'the remaining work must still be pending when the client dies');
+
+  const survived = await client.terminalQuery(id);
+  assert.equal(survived.status, 'running');
+  assert.equal(survived.descendants_terminated, false);
+  assert.equal(survived.outcome_uncertain, false);
+  assert.deepEqual(survived.uncertain_commands, []);
+
+  // Another client releases the program: everything from here on is produced after the death.
+  await client.terminal(inputCommand(id, survived.current_sequence, 'go'));
+  await until(async () => (await output()).includes('done;\r\n'), 'output produced after the client death');
+  const finished = await client.terminalQuery(id);
+  await client.terminal(inputCommand(id, finished.current_sequence, 'ping'));
+  await until(async () => (await output()).includes('got:PING;'), 'reply to input sent after the client death');
+
+  const resumed = [];
+  let cursor = known.next_cursor;
+  for (;;) {
+    const page = await client.terminalEvents(id, { after: cursor, limit: 3 });
+    if (page.events.length === 0) break;
+    resumed.push(...page.events);
+    cursor = page.next_cursor;
+  }
+  const after = await client.terminalQuery(id);
+  assert.equal(after.status, 'running');
+  const all = [...known.events, ...resumed];
+  assert.deepEqual(
+    all.map((r) => r.stream_sequence),
+    Array.from({ length: after.current_sequence }, (_, index) => index + 1),
+  );
+  assert.deepEqual(
+    decodeOutput(all).match(/tick-\d\d;/g),
+    Array.from({ length: 20 }, (_, index) => `tick-${String(index + 1).padStart(2, '0')};`),
+  );
+  assert.ok(decodeOutput(resumed).includes('tick-02;'));
+  assert.ok(decodeOutput(resumed).includes('done;'));
+});
+
+// Posts a command on a dedicated connection that the caller destroys; `answered` must stay false.
+function abandonedPost(server, credential, body, headers = {}) {
+  const request = http.request(`${server.url}/v1/terminals/commands`, {
+    method: 'POST',
+    agent: false,
+    headers: {
+      authorization: `Bearer ${credential}`,
+      'content-type': 'application/json',
+      'content-length': Buffer.byteLength(body),
+      ...headers,
+    },
+  });
+  const state = { request, answered: false };
+  request.on('response', () => (state.answered = true));
+  request.on('error', () => {});
+  state.closed = new Promise((resolve) => request.once('close', resolve));
+  return state;
+}
+
+test('an HTTP connection destroyed mid-command applies it at most once and the same command_id is idempotent', async (t) => {
+  const { control, credential, server, client, id } = await liveTerminal(t, ANSWER_LINES);
+  const events = async () => (await client.terminalEvents(id, { limit: 1000 })).events;
+  const output = async () => decodeOutput(await events());
+  const records = async (command, kind) =>
+    (await events()).filter((r) => r.payload.kind === kind && r.payload.command_id === command.command_id).length;
+  const replies = async (word) => (await output()).split(`got:${word};`).length - 1;
+  await until(async () => (await output()).includes('ready;'), 'program start');
+
+  // 1. Dropped halfway through the request body: the command is not applied.
+  const before = await client.terminalQuery(id);
+  const truncated = inputCommand(id, before.current_sequence, 'truncated');
+  const truncatedBody = JSON.stringify(truncated);
+  const half = abandonedPost(server, credential, truncatedBody, { expect: '100-continue' });
+  half.request.once('continue', () => half.request.write(truncatedBody.slice(0, 40), () => half.request.destroy()));
+  half.request.flushHeaders();
+  await half.closed;
+  assert.equal(half.answered, false);
+  assert.equal((await client.terminalQuery(id)).current_sequence, before.current_sequence);
+  assert.equal(await records(truncated, 'intent'), 0);
+  await client.terminal(truncated);
+  await until(async () => (await replies('TRUNCATED')) === 1, 'reply to the repeated truncated command');
+
+  // 2. Dropped after the controller accepted the command and before any response: applied exactly once.
+  const accepted = await client.terminalQuery(id);
+  const command = inputCommand(id, accepted.current_sequence, 'inflight');
+  const execute = control.terminals.execute.bind(control.terminals);
+  let dropped;
+  let connection;
+  // Instrumentation only: the real execution starts, then the client connection is destroyed before it can answer.
+  control.terminals.execute = (raw) => {
+    const result = execute(raw);
+    if (raw.command_id === command.command_id && !dropped) {
+      dropped = { answeredBefore: connection.answered };
+      connection.request.destroy();
+    }
+    return result;
+  };
+  const body = JSON.stringify(command);
+  connection = abandonedPost(server, credential, body);
+  connection.request.end(body);
+  await connection.closed;
+  assert.deepEqual(dropped, { answeredBefore: false });
+  assert.equal(connection.answered, false);
+  await until(
+    async () => (await records(command, 'receipt')) === 1 && (await replies('INFLIGHT')) === 1,
+    'the abandoned command to complete',
+  );
+  control.terminals.execute = execute;
+  const settled = await client.terminalQuery(id);
+  const repeated = await client.terminal(command);
+  assert.equal(repeated.effect.bytes, Buffer.byteLength('inflight\n'));
+  assert.equal((await client.terminalQuery(id)).current_sequence, settled.current_sequence);
+  assert.equal(await records(command, 'intent'), 1);
+  assert.equal(await records(command, 'receipt'), 1);
+
+  // The process is still alive; a later line is answered after any duplicate delivery would have been.
+  const alive = await client.terminalQuery(id);
+  assert.equal(alive.status, 'running');
+  assert.equal(alive.descendants_terminated, false);
+  assert.equal(alive.outcome_uncertain, false);
+  await client.terminal(inputCommand(id, alive.current_sequence, 'sentinel'));
+  await until(async () => (await replies('SENTINEL')) === 1, 'sentinel reply');
+  assert.equal(await replies('INFLIGHT'), 1);
+  assert.equal(await replies('TRUNCATED'), 1);
+});

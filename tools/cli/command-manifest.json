@@ -1131,7 +1131,7 @@
     {
       "filename": "sandbox.js",
       "command": "sandbox <action> [command...]",
-      "description": "Sandbox actions: doctor, engineering-check, run",
+      "description": "Sandbox actions: doctor, engineering-check, executor-check, run",
       "options": [
         [
           "--directory <path>",
@@ -1151,7 +1151,7 @@
         ]
       ],
       "governed": false,
-      "source_sha256": "6f1182eebc4f3b46622eea3096987a97e0f37c7e0237f2258414b032e86a4976"
+      "source_sha256": "0cac57f0f3854377566293ec9afe1e24edcbdafb796d139e224892d25ee1f881"
     },
     {
       "filename": "state-describe.js",
