@@ -4,6 +4,26 @@
 set -euo pipefail
 
 # ─────────────────────────────────────────────
+# read_hook_input
+# Claude Code delivers hook input as JSON on stdin (tool_name, tool_input.*,
+# tool_response.*). Reads stdin once into HOOK_INPUT (empty when stdin is a tty
+# or empty). Use hook_field '<jq filter>' afterwards. Requires jq: without it
+# every field is empty and the calling handler no-ops.
+# ─────────────────────────────────────────────
+HOOK_INPUT=""
+read_hook_input() {
+  HOOK_INPUT=""
+  if [[ ! -t 0 ]]; then
+    HOOK_INPUT="$(cat 2>/dev/null || true)"
+  fi
+}
+
+hook_field() {
+  [[ -n "$HOOK_INPUT" ]] && command -v jq &>/dev/null || return 0
+  jq -r "$1 // empty" <<<"$HOOK_INPUT" 2>/dev/null || true
+}
+
+# ─────────────────────────────────────────────
 # is_ado_enabled
 # Returns 0 if ado.enabled=true in hseos.config.yaml, 1 otherwise.
 # Fallback: grep-based if yq not available.

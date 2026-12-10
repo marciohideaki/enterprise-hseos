@@ -19,8 +19,20 @@
 
 set -euo pipefail
 
-# The compiled hook entry passes the file path as $1.
-FILE_PATH="${1:-}"
+# Input contract: JSON on stdin (tool_input.file_path). The positional argument
+# is a legacy fallback used ONLY when stdin carries no input.
+FILE_PATH=""
+INPUT=""
+if [[ ! -t 0 ]]; then
+  INPUT=$(cat 2>/dev/null || true)
+fi
+if [[ -n "$INPUT" ]]; then
+  if command -v jq >/dev/null 2>&1; then
+    FILE_PATH=$(printf '%s' "$INPUT" | jq -r '.tool_input.file_path // .tool_input.path // ""' 2>/dev/null || echo "")
+  fi
+else
+  FILE_PATH="${1:-}"
+fi
 
 # No file path provided — silent no-op (e.g. wrong matcher)
 if [[ -z "$FILE_PATH" ]]; then

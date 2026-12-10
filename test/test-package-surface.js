@@ -132,7 +132,7 @@ test('published package exposes runtime and governance assets only', () => {
   // The unused compiled stack mirror and two source-maintenance documents are excluded by exact npm paths.
   // The canonical stack pair remains required above; source documents stay in Git and budgets stay unchanged.
   // State/key/config exclusions above remain independent security invariants.
-  const ENTRY_CEILING = 1556;
+  const ENTRY_CEILING = 1559;
   assert.ok(packed.entryCount <= ENTRY_CEILING, `package entry count is not bounded: ${packed.entryCount}`);
   assert.ok(packed.unpackedSize < 14_000_000, `package unpacked size is not bounded: ${packed.unpackedSize}`);
 
@@ -145,11 +145,13 @@ test('published package exposes runtime and governance assets only', () => {
   // 2026-10-12 (G3) for the W5 liveness and coordination contracts.
   // The owner approved moving 2 entries from src (250 to 248) to .agents (205 to 207) on 2026-11-06 for the
   // legacy-code-review skill mirror. The ceiling did not change.
+  // D8 (owner, 2026-12-10): +2 `.enterprise` (gate de comando destrutivo, ADR de pin constitucional), +1 `.agents`
+  // (gate compilado); the ceiling moves from 1556 to 1559.
   const areaBudgets = {
-    '.enterprise': 472,
+    '.enterprise': 474,
     tools: 393,
     src: 248,
-    '.agents': 207,
+    '.agents': 208,
     packages: 137,
     '.hseos': 64,
     scripts: 21,

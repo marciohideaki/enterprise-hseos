@@ -53,11 +53,8 @@ run_hook() {
   local event="$2"
   shift 2
   # Run hook with GIT_DIR pointing to tmp repo
-  env -C "$TMPDIR" \
-    CLAUDE_TOOL_COMMAND="${CLAUDE_TOOL_COMMAND:-}" \
-    CLAUDE_TOOL_FILE_PATH="${CLAUDE_TOOL_FILE_PATH:-}" \
-    CLAUDE_TOOL_DESCRIPTION="${CLAUDE_TOOL_DESCRIPTION:-}" \
-    CLAUDE_TOOL_SUBAGENT_TYPE="${CLAUDE_TOOL_SUBAGENT_TYPE:-}" \
+  # Claude Code contract: hook input is JSON on stdin (HOOK_JSON here).
+  printf '%s' "${HOOK_JSON:-}" | env -C "$TMPDIR" \
     HOME="$HOME" \
     bash "${HANDLERS}/${hook}" "$@"
 }
@@ -65,55 +62,53 @@ run_hook() {
 # ─── Test each hook exits 0 with no side effects ──────────────
 
 echo "▶ ado-preflight-gate.sh (PreToolUse/Agent)"
-export CLAUDE_TOOL_SUBAGENT_TYPE="general-purpose"
-export CLAUDE_TOOL_DESCRIPTION="dispatch dev-squad"
+HOOK_JSON='{"tool_name":"Agent","tool_input":{"subagent_type":"general-purpose","description":"dispatch dev-squad"}}'
 RESULT=0
 run_hook "ado-preflight-gate.sh" "PreToolUse" 2>/dev/null || RESULT=$?
 [[ $RESULT -eq 0 ]] && ok "exit 0 when ado.enabled=false" || fail "Expected exit 0, got $RESULT"
-unset CLAUDE_TOOL_SUBAGENT_TYPE CLAUDE_TOOL_DESCRIPTION
+HOOK_JSON=""
 
 echo ""
 echo "▶ ado-branch-guard.sh (PreToolUse/Bash)"
-export CLAUDE_TOOL_COMMAND="git push origin main"
+HOOK_JSON='{"tool_name":"Bash","tool_input":{"command":"git push origin main"}}'
 RESULT=0
 run_hook "ado-branch-guard.sh" "PreToolUse" 2>/dev/null || RESULT=$?
 [[ $RESULT -eq 0 ]] && ok "exit 0 when ado.enabled=false (even for trunk push)" || fail "Expected exit 0, got $RESULT"
-unset CLAUDE_TOOL_COMMAND
+HOOK_JSON=""
 
 echo ""
 echo "▶ ado-on-plan-write.sh (PostToolUse/Write)"
 PLAN_FILE="${TMPDIR}/PLAN.md"
 echo "# PLAN" > "$PLAN_FILE"
-export CLAUDE_TOOL_FILE_PATH="$PLAN_FILE"
+HOOK_JSON="{\"tool_name\":\"Write\",\"tool_input\":{\"file_path\":\"$PLAN_FILE\"}}"
 RESULT=0
 run_hook "ado-on-plan-write.sh" "PostToolUse" "$PLAN_FILE" 2>/dev/null || RESULT=$?
 [[ $RESULT -eq 0 ]] && ok "exit 0 when ado.enabled=false" || fail "Expected exit 0, got $RESULT"
-unset CLAUDE_TOOL_FILE_PATH
+HOOK_JSON=""
 
 echo ""
 echo "▶ ado-task-progress.sh (PostToolUse/Bash)"
-export CLAUDE_TOOL_COMMAND="git commit -m 'test'"
+HOOK_JSON='{"tool_name":"Bash","tool_input":{"command":"git commit -m test"}}'
 RESULT=0
 run_hook "ado-task-progress.sh" "PostToolUse" 2>/dev/null || RESULT=$?
 [[ $RESULT -eq 0 ]] && ok "exit 0 when ado.enabled=false" || fail "Expected exit 0, got $RESULT"
-unset CLAUDE_TOOL_COMMAND
+HOOK_JSON=""
 
 echo ""
 echo "▶ ado-pr-link.sh (PostToolUse/Bash)"
-export CLAUDE_TOOL_COMMAND="gh pr create --title 'test'"
-export CLAUDE_TOOL_OUTPUT="https://github.com/org/repo/pull/42"
+HOOK_JSON='{"tool_name":"Bash","tool_input":{"command":"gh pr create --title '\''test'\''"},"tool_response":{"stdout":"https://github.com/org/repo/pull/42"}}'
 RESULT=0
 run_hook "ado-pr-link.sh" "PostToolUse" 2>/dev/null || RESULT=$?
 [[ $RESULT -eq 0 ]] && ok "exit 0 when ado.enabled=false" || fail "Expected exit 0, got $RESULT"
-unset CLAUDE_TOOL_COMMAND CLAUDE_TOOL_OUTPUT
+HOOK_JSON=""
 
 echo ""
 echo "▶ ado-tag-close.sh (PostToolUse/Bash)"
-export CLAUDE_TOOL_COMMAND="git push origin v1.0.0 --tags"
+HOOK_JSON='{"tool_name":"Bash","tool_input":{"command":"git push origin v1.0.0 --tags"}}'
 RESULT=0
 run_hook "ado-tag-close.sh" "PostToolUse" 2>/dev/null || RESULT=$?
 [[ $RESULT -eq 0 ]] && ok "exit 0 when ado.enabled=false" || fail "Expected exit 0, got $RESULT"
-unset CLAUDE_TOOL_COMMAND
+HOOK_JSON=""
 
 # ─── Verify no network calls were made ───────────────────────
 echo ""

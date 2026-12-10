@@ -11,12 +11,11 @@ source "${SCRIPT_DIR}/_ado-lib.sh"
 is_ado_enabled || exit 0
 
 # Read tool input from stdin (Claude Code passes JSON)
-TOOL_INPUT="${CLAUDE_TOOL_INPUT:-}"
+read_hook_input
 
 # Check if this is a dev-squad / swarm Agent dispatch
 # (subagent_type contains general-purpose or description mentions dev-squad/swarm)
-PROMPT="${CLAUDE_TOOL_DESCRIPTION:-}"
-SUBAGENT="${CLAUDE_TOOL_SUBAGENT_TYPE:-}"
+SUBAGENT="$(hook_field '.tool_input.subagent_type')"
 
 # Only gate when dispatching an Agent (squad worktree agent)
 # Pattern: subagent type is general-purpose AND in an hseos project with worktrees

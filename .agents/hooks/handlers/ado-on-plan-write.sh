@@ -10,7 +10,8 @@ source "${SCRIPT_DIR}/_ado-lib.sh"
 is_ado_enabled || exit 0
 
 # Get the file that was written/edited
-FILE_PATH="${CLAUDE_TOOL_FILE_PATH:-}"
+read_hook_input
+FILE_PATH="$(hook_field '.tool_input.file_path // .tool_input.path')"
 
 # Only process PLAN.md files
 case "$(basename "$FILE_PATH")" in

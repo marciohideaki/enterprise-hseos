@@ -29,8 +29,8 @@
 #   } }
 #
 # Tool name resolution:
-#   - First positional arg ($1) — passed by the hook registry entry
-#   - Falls back to stdin JSON .tool_name when arg missing
+#   - stdin JSON .tool_name (Claude Code input contract)
+#   - Positional arg ($1) only as legacy fallback when stdin is empty
 
 set -euo pipefail
 
@@ -40,12 +40,19 @@ if [[ "${HSEOS_BYPASS_INDEX:-}" == "1" ]]; then
 fi
 
 # Resolve tool name
-TOOL="${1:-}"
-if [[ -z "$TOOL" && ! -t 0 ]]; then
+# Input contract: JSON on stdin (tool_name). The positional argument is a
+# legacy fallback used ONLY when stdin carries no input.
+TOOL=""
+INPUT=""
+if [[ ! -t 0 ]]; then
   INPUT=$(cat 2>/dev/null || true)
-  if [[ -n "$INPUT" ]] && command -v jq >/dev/null 2>&1; then
-    TOOL=$(echo "$INPUT" | jq -r '.tool_name // ""' 2>/dev/null || echo "")
+fi
+if [[ -n "$INPUT" ]]; then
+  if command -v jq >/dev/null 2>&1; then
+    TOOL=$(printf '%s' "$INPUT" | jq -r '.tool_name // ""' 2>/dev/null || echo "")
   fi
+else
+  TOOL="${1:-}"
 fi
 
 # Only act on Grep/Glob (matcher in registry already filters; defensive belt)

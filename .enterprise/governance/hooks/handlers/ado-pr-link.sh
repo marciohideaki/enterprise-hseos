@@ -10,11 +10,12 @@ source "${SCRIPT_DIR}/_ado-lib.sh"
 is_ado_enabled || exit 0
 
 # Only process gh pr create or az repos pr create
-COMMAND="${CLAUDE_TOOL_COMMAND:-}"
+read_hook_input
+COMMAND="$(hook_field '.tool_input.command')"
 echo "$COMMAND" | grep -qE "gh\s+pr\s+create|az\s+repos\s+pr\s+create" || exit 0
 
 # Get output from the tool call
-TOOL_OUTPUT="${CLAUDE_TOOL_OUTPUT:-}"
+TOOL_OUTPUT="$(hook_field '(.tool_response | if type == "object" then (.stdout // "") else . end)')"
 [[ -n "$TOOL_OUTPUT" ]] || exit 0
 
 # Extract PR URL from output

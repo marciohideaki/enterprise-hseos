@@ -11,7 +11,8 @@ source "${SCRIPT_DIR}/_ado-lib.sh"
 is_ado_enabled || exit 0
 
 # Only process git push --tags or git push with tag reference
-COMMAND="${CLAUDE_TOOL_COMMAND:-}"
+read_hook_input
+COMMAND="$(hook_field '.tool_input.command')"
 if ! echo "$COMMAND" | grep -qE "git\s+push.*(--tags|refs/tags|v[0-9]+\.|wave-w[0-9]+)"; then
   exit 0
 fi

@@ -9,12 +9,22 @@
 
 set -euo pipefail
 
-TARGET="${1:-}"
-if [[ -z "$TARGET" && ! -t 0 ]]; then
+# Input contract: Claude Code delivers the hook input as JSON on stdin
+# (tool_input.file_path). The positional argument is a legacy fallback used
+# ONLY when stdin carries no input (other adapters / manual invocation).
+TARGET=""
+if [[ ! -t 0 ]]; then
   INPUT=$(cat 2>/dev/null || true)
-  if [[ -n "$INPUT" ]] && command -v jq >/dev/null 2>&1; then
-    TARGET=$(echo "$INPUT" | jq -r '.tool_input.file_path // .tool_input.path // .file_path // ""' 2>/dev/null || echo "")
+  if [[ -n "$INPUT" ]]; then
+    if command -v jq >/dev/null 2>&1; then
+      TARGET=$(printf '%s' "$INPUT" | jq -r '.tool_input.file_path // .tool_input.path // .file_path // ""' 2>/dev/null || echo "")
+    elif command -v node >/dev/null 2>&1; then
+      TARGET=$(printf '%s' "$INPUT" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const j=JSON.parse(s);process.stdout.write(String((j.tool_input&&(j.tool_input.file_path||j.tool_input.path))||j.file_path||""))}catch{}})' 2>/dev/null || echo "")
+    fi
   fi
+fi
+if [[ -z "${INPUT:-}" ]]; then
+  TARGET="${1:-}"
 fi
 
 [[ -n "$TARGET" ]] || exit 0

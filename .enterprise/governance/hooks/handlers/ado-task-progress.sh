@@ -10,7 +10,8 @@ source "${SCRIPT_DIR}/_ado-lib.sh"
 is_ado_enabled || exit 0
 
 # Only process git commit commands
-COMMAND="${CLAUDE_TOOL_COMMAND:-}"
+read_hook_input
+COMMAND="$(hook_field '.tool_input.command')"
 echo "$COMMAND" | grep -qE "^\s*git\s+commit" || exit 0
 
 # Only in branches with ado-{ID}-* pattern
