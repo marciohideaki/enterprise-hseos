@@ -288,6 +288,7 @@ async function checkAdaptersCompiled(projectDir) {
   const surfaces = {
     'claude-code': [
       { file: '.claude/hooks.json', format: 'json' },
+      { file: '.claude/settings.json', format: 'json', requiredKey: 'hooks', whenHooks: true },
       { file: 'CLAUDE.md', format: 'text' },
     ],
     codex: [
@@ -307,6 +308,15 @@ async function checkAdaptersCompiled(projectDir) {
       };
     }
     for (const surface of surfaces[platform]) {
+      if (surface.whenHooks) {
+        // Only required when hooks are registered for this adapter.
+        try {
+          const registered = JSON.parse(await fs.readFile(path.join(projectDir, '.claude', 'hooks.json'), 'utf8'));
+          if (Object.keys(registered.hooks || {}).length === 0) continue;
+        } catch {
+          continue;
+        }
+      }
       const filePath = path.join(projectDir, surface.file);
       if (!(await fs.pathExists(filePath))) {
         return {
@@ -319,7 +329,18 @@ async function checkAdaptersCompiled(projectDir) {
       }
       try {
         const raw = await fs.readFile(filePath, 'utf8');
-        if (surface.format === 'json') JSON.parse(raw);
+        if (surface.format === 'json') {
+          const parsed = JSON.parse(raw);
+          if (surface.requiredKey && !(parsed && typeof parsed === 'object' && parsed[surface.requiredKey])) {
+            return {
+              id: 'adapters_compiled',
+              title: 'Adapters compiled',
+              ok: false,
+              details: `${surface.file} has no "${surface.requiredKey}" key for selected adapter ${platform}`,
+              remedy: `Run \`hseos agent-core compile --target ${platform}\` to register the hooks where ${platform} reads them.`,
+            };
+          }
+        }
         if (surface.format === 'yaml') yaml.parse(raw);
       } catch {
         return {

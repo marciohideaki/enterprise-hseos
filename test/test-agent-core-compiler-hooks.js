@@ -12,7 +12,10 @@ const yaml = require('yaml');
 const agentCoreCommand = require('../tools/cli/commands/agent-core');
 const { AgentCoreCompiler } = require('../tools/cli/installers/lib/core/agent-core-compiler');
 const { validateHookRegistryDocument } = require('../tools/cli/installers/lib/core/agent-core-compiler/sources/hooks-source');
-const { writeClaudeAgents } = require('../tools/cli/installers/lib/core/agent-core-compiler/adapters/claude-code');
+const {
+  writeClaudeAgents,
+  removeClaudeManagedHooks,
+} = require('../tools/cli/installers/lib/core/agent-core-compiler/adapters/claude-code');
 
 let passed = 0;
 let failed = 0;
@@ -130,6 +133,111 @@ function testCanonicalHookRegistryRequiresExplicitStatus() {
     legacyAccepted = false;
   }
   assertPass('legacy hook schema remains a bounded compatibility input', legacyAccepted);
+}
+
+function claudeRegistry(tempDir, hooks) {
+  const registryDir = path.join(tempDir, '.agents', 'hooks');
+  fs.mkdirSync(registryDir, { recursive: true });
+  const registryPath = path.join(registryDir, 'registry.yaml');
+  fs.writeFileSync(
+    registryPath,
+    yaml.stringify({
+      version: '1.1',
+      hooks: hooks.map(([id, event, matcher, command]) => ({
+        id,
+        event,
+        matcher,
+        type: 'command',
+        command,
+        blocking: false,
+        status: 'active',
+        description: `desc ${id}`,
+        platform_support: ['claude-code'],
+      })),
+    }),
+  );
+  return registryPath;
+}
+
+async function compileClaude(tempDir, registryPath) {
+  const compiler = new AgentCoreCompiler();
+  const hooks = await compiler.writeHookRegistry(tempDir, registryPath, null);
+  await compiler.writePlatformAdapters(tempDir, hooks, ['claude-code']);
+}
+
+async function testClaudeSettingsHooksRegistration() {
+  const A = ['hook-a', 'PreToolUse', 'Bash', 'bash a.sh'];
+  const B = ['hook-b', 'PostToolUse', 'Write|Edit', 'bash b.sh'];
+  const settingsPath = (d) => path.join(d, '.claude', 'settings.json');
+  const readSettings = (d) => JSON.parse(fs.readFileSync(settingsPath(d), 'utf8'));
+  const commandsOf = (doc) => [...JSON.stringify(doc).matchAll(/"command":"([^"]+)"/g)].map((m) => m[1]);
+
+  // (a) clean install
+  await withTempDir(async (d) => {
+    await compileClaude(d, claudeRegistry(d, [A, B]));
+    const settings = readSettings(d);
+    const registry = JSON.parse(fs.readFileSync(path.join(d, '.claude', 'hooks.json'), 'utf8'));
+    assertPass(
+      'settings.json carries the active hooks and hooks.json registers the same set',
+      commandsOf(settings.hooks).sort().join(',') === 'bash a.sh,bash b.sh' &&
+        commandsOf(registry.hooks).sort().join(',') === 'bash a.sh,bash b.sh',
+      JSON.stringify(settings),
+    );
+    assertPass('settings.json entries carry no description field', !JSON.stringify(settings).includes('description'));
+  });
+
+  // (b) user settings preserved, (c) idempotent, (d) removal from registry, (f) uninstall
+  await withTempDir(async (d) => {
+    fs.mkdirSync(path.join(d, '.claude'), { recursive: true });
+    const user = {
+      permissions: { allow: ['Bash(ls)'] },
+      allowedMcpServers: [{ serverName: 'mine' }],
+      hooks: { PreToolUse: [{ matcher: 'Bash', hooks: [{ type: 'command', command: 'user.sh' }] }] },
+    };
+    fs.writeFileSync(settingsPath(d), JSON.stringify(user, null, 2));
+    const registryPath = claudeRegistry(d, [A, B]);
+    await compileClaude(d, registryPath);
+    const first = fs.readFileSync(settingsPath(d), 'utf8');
+    const s1 = JSON.parse(first);
+    assertPass(
+      'user permissions, allowedMcpServers and hook survive, user hook stays first',
+      JSON.stringify(s1.permissions) === JSON.stringify(user.permissions) &&
+        JSON.stringify(s1.allowedMcpServers) === JSON.stringify(user.allowedMcpServers) &&
+        s1.hooks.PreToolUse[0].hooks[0].command === 'user.sh' &&
+        s1.hooks.PreToolUse[0].hooks[1].command === 'bash a.sh',
+      first,
+    );
+
+    await compileClaude(d, registryPath);
+    assertPass('second compile leaves settings.json byte-identical', fs.readFileSync(settingsPath(d), 'utf8') === first);
+
+    await compileClaude(d, claudeRegistry(d, [B]));
+    const s2 = readSettings(d);
+    assertPass(
+      'hook dropped from the registry disappears from settings.json, user hook stays',
+      !commandsOf(s2.hooks).includes('bash a.sh') && commandsOf(s2.hooks).includes('user.sh') && commandsOf(s2.hooks).includes('bash b.sh'),
+      JSON.stringify(s2.hooks),
+    );
+
+    await removeClaudeManagedHooks(d);
+    const s3 = readSettings(d);
+    assertPass(
+      'uninstall removes only managed entries',
+      commandsOf(s3.hooks).join(',') === 'user.sh' &&
+        s3.permissions.allow[0] === 'Bash(ls)' &&
+        !fs.existsSync(path.join(d, '.claude', 'hooks.json')),
+      JSON.stringify(s3),
+    );
+  });
+
+  // (e) invalid settings.json untouched
+  await withTempDir(async (d) => {
+    fs.mkdirSync(path.join(d, '.claude'), { recursive: true });
+    fs.writeFileSync(settingsPath(d), '{ not json');
+    await compileClaude(d, claudeRegistry(d, [A]));
+    assertPass('invalid settings.json is left untouched', fs.readFileSync(settingsPath(d), 'utf8') === '{ not json');
+    assertPass('hooks.json is still emitted when settings.json is invalid', fs.existsSync(path.join(d, '.claude', 'hooks.json')));
+  });
 }
 
 async function testAgentCoreCompileCommandEmitsClaudeAdapter() {
@@ -666,13 +774,17 @@ async function testClaudeCodeEmitsMcpSettingsAndMcpJson() {
   await withTempDir(async (tempDir) => {
     await agentCoreCommand.action('compile', { directory: tempDir, target: 'claude-code' });
     assertPass(
-      'no MCP bundle -> no settings.json and no .mcp.json',
-      !fs.existsSync(path.join(tempDir, '.claude', 'settings.json')) && !fs.existsSync(path.join(tempDir, '.mcp.json')),
+      'no MCP bundle -> no .mcp.json and settings.json carries hooks but no allowedMcpServers',
+      !fs.existsSync(path.join(tempDir, '.mcp.json')) &&
+        (() => {
+          const doc = JSON.parse(fs.readFileSync(path.join(tempDir, '.claude', 'settings.json'), 'utf8'));
+          return Boolean(doc.hooks) && !('allowedMcpServers' in doc);
+        })(),
     );
     const bare = yaml.parse(fs.readFileSync(path.join(tempDir, '.agents', 'manifest.yaml'), 'utf8')).adapters?.claude_code || {};
     assertPass(
-      'no MCP bundle -> manifest does not advertise settings or mcp',
-      bare.entrypoint === 'CLAUDE.md' && !('settings' in bare) && !('mcp' in bare),
+      'no MCP bundle -> manifest does not advertise mcp',
+      bare.entrypoint === 'CLAUDE.md' && bare.settings === '.claude/settings.json' && !('mcp' in bare),
       JSON.stringify(bare),
     );
   });
@@ -683,8 +795,13 @@ async function testClaudeCodeEmitsMcpSettingsAndMcpJson() {
     fs.writeFileSync(path.join(tempDir, '.claude', 'settings.json'), userSettings);
     await agentCoreCommand.action('compile', { directory: tempDir, target: 'claude-code' });
     assertPass(
-      'user settings.json without MCP bundle is left byte-identical',
-      fs.readFileSync(path.join(tempDir, '.claude', 'settings.json'), 'utf8') === userSettings,
+      'user settings.json without MCP bundle keeps its keys and gains only the hooks key',
+      (() => {
+        const doc = JSON.parse(fs.readFileSync(path.join(tempDir, '.claude', 'settings.json'), 'utf8'));
+        return (
+          JSON.stringify(doc.permissions) === JSON.stringify({ allow: ['Bash(ls)'] }) && Boolean(doc.hooks) && !('allowedMcpServers' in doc)
+        );
+      })(),
     );
     const userAdvertised = yaml.parse(fs.readFileSync(path.join(tempDir, '.agents', 'manifest.yaml'), 'utf8')).adapters?.claude_code || {};
     assertPass(
@@ -725,6 +842,7 @@ async function run() {
   console.log('Agent core compiler hook adapter tests');
   testCanonicalHookRegistryRequiresExplicitStatus();
   await testClaudeHookAdapterUsesActiveRegistryEntries();
+  await testClaudeSettingsHooksRegistration();
   await testAgentCoreCompileCommandEmitsClaudeAdapter();
   await testAgentCoreCompileCommandEmitsCodexAdapter();
   await testAgentCoreCompileEmitsClaudeMdPointer();

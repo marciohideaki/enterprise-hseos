@@ -210,16 +210,18 @@ async function checkTriangularDrift(projectDir) {
 
 async function checkAdapterDrift(projectDir) {
   const registryPath = path.join(projectDir, '.agents', 'hooks', 'registry.yaml');
-  const claudeHooksPath = path.join(projectDir, '.claude', 'hooks.json');
+  const claudeHooksPath = path.join(projectDir, '.claude', 'settings.json');
 
-  if (!(await fs.pathExists(registryPath)) || !(await fs.pathExists(claudeHooksPath))) {
+  const settingsExists = await fs.pathExists(claudeHooksPath);
+  const adapterCompiled = await fs.pathExists(path.join(projectDir, '.claude', 'hooks.json'));
+  if (!(await fs.pathExists(registryPath)) || (!settingsExists && !adapterCompiled)) {
     return [];
   }
 
   let registry, claudeHooks;
   try {
     registry = yaml.parse(await fs.readFile(registryPath, 'utf8')) || {};
-    claudeHooks = JSON.parse(await fs.readFile(claudeHooksPath, 'utf8'));
+    claudeHooks = settingsExists ? JSON.parse(await fs.readFile(claudeHooksPath, 'utf8')) : {};
   } catch {
     return [];
   }
@@ -248,8 +250,8 @@ async function checkAdapterDrift(projectDir) {
       source: 'adapter-drift',
       ok: emitted,
       details: emitted
-        ? `hook ${hook.id} present in .claude/hooks.json`
-        : `hook ${hook.id} active in registry but absent from .claude/hooks.json`,
+        ? `hook ${hook.id} present in .claude/settings.json`
+        : `hook ${hook.id} active in registry but absent from .claude/settings.json`,
       remedy: emitted ? undefined : 'Run `hseos agent-core compile --target claude-code` to re-emit.',
     });
   }
