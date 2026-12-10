@@ -485,11 +485,12 @@ function filterCustomizationData(data) {
  * Compile agent file to .md
  * @param {string} yamlPath - Path to agent YAML file
  * @param {Object} options - { answers: {}, outputPath: string }
- * @returns {Object} Compilation result
+ * @returns {Promise<Object>} Compilation result
  */
-function compileAgentFile(yamlPath, options = {}) {
+async function compileAgentFile(yamlPath, options = {}) {
   const yamlContent = fs.readFileSync(yamlPath, 'utf8');
-  const result = compileAgent(yamlContent, options.answers || {});
+  const result = await compileAgent(yamlContent, options.answers || {});
+  const { xml } = result;
 
   // Determine output path
   let outputPath = options.outputPath;

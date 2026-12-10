@@ -132,6 +132,28 @@ export default [
     },
   },
 
+  // An identifier that does not exist is a defect in shipped CLI code, not style.
+  {
+    files: ['tools/**/*.{js,cjs,mjs}', 'scripts/**/*.{js,cjs,mjs}'],
+    rules: {
+      'no-undef': 'error',
+    },
+  },
+
+  // The state UI client runs in the browser.
+  {
+    files: ['tools/state-ui-server/web/**/*.js'],
+    languageOptions: {
+      globals: {
+        localStorage: 'readonly',
+      },
+    },
+    rules: {
+      // Declaring the browser global makes the Node compatibility rule read it as the Node builtin.
+      'n/no-unsupported-features/node-builtins': ['error', { ignores: ['localStorage'] }],
+    },
+  },
+
   // Kernel correctness rules must remain active even when CLI scripts relax them.
   {
     files: ['packages/**/*.{js,cjs,mjs}', ...kernelSurfaces],
