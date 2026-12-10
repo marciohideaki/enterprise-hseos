@@ -199,17 +199,18 @@ function testPlanLint() {
     );
   });
 
-  // Registry command shape: CLAUDE_TOOL_FILE_PATH is expanded by the shell
+  // Registry command shape: Claude Code delivers the input as JSON on stdin
   withTempDir((tempDir) => {
     const plansDir = path.join(tempDir, 'plans');
     fs.mkdirSync(plansDir);
-    const planFile = path.join(plansDir, 'registry-env-bad.md');
+    const planFile = path.join(plansDir, 'registry-stdin-bad.md');
     fs.writeFileSync(planFile, ['# Registry command plan', '', 'Wave parallel swarm squad execution across worktrees.', ''].join('\n'));
-    const result = runCommand(`bash "${scriptPath}" "$CLAUDE_TOOL_FILE_PATH"`, {
-      env: { ...process.env, CLAUDE_TOOL_FILE_PATH: planFile },
+    const result = runCommand(`bash "${scriptPath}"`, {
+      input: JSON.stringify({ tool_name: 'Write', tool_input: { file_path: planFile } }),
+      stdio: ['pipe', 'pipe', 'pipe'],
     });
     assertPass(
-      'plan-lint.sh works with registry CLAUDE_TOOL_FILE_PATH command shape',
+      'plan-lint.sh reads tool_input.file_path from stdin JSON (registry command shape)',
       result.ok && /\[HSEOS\]\[PLAN-LINT\]/.test(result.stdout),
       `stdout="${result.stdout.slice(0, 120)}..."`,
     );

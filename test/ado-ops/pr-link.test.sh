@@ -12,10 +12,8 @@ echo ""; echo "▶ pr-link tests"
 bash -n "$HANDLER" && ok "syntax check" || fail "syntax check"
 
 # Non-PR commands should pass
-export CLAUDE_TOOL_COMMAND="git status"
-R=0; bash "$HANDLER" 2>/dev/null || R=$?
+R=0; printf '%s' '{"tool_name":"Bash","tool_input":{"command":"git status"}}' | bash "$HANDLER" 2>/dev/null || R=$?
 [[ $R -eq 0 ]] && ok "non-PR command skipped" || fail "expected exit 0 for non-PR command"
-unset CLAUDE_TOOL_COMMAND
 
 echo ""; echo "  Result: $PASS passed | $FAIL failed"
 [[ $FAIL -eq 0 ]] && exit 0 || exit 1

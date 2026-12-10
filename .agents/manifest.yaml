@@ -27,7 +27,7 @@ counts:
   skills: 54
   hooks: 47
   commands: 9
-  handlers: 30
+  handlers: 31
   agents: 16
   mcp_servers: 8
 skills:
@@ -322,7 +322,7 @@ hooks:
     matcher: Edit
     platform_support:
       - claude-code
-  - id: pretooluse-bash-warn-on-high-risk-bash-commands
+  - id: pretooluse-bash-risky-command-gate
     event: PreToolUse
     matcher: Bash
     platform_support:
@@ -580,31 +580,31 @@ handlers:
     sha256: 538220b58e28cf4afbcff676c79abaf7208620bf1f459fcb67517ffac959e192
   - file: .agents/hooks/handlers/_ado-lib.sh
     source: .enterprise/governance/hooks/handlers/_ado-lib.sh
-    sha256: bd2dbb5881fc0b01b6c0fbe3f71fba72305c9c93af60ebfe0def42e4536e2b33
+    sha256: 064425bdd8b4f252a97e0e405bcb40d13d73617ee3ac729f755b222d50c1e8e5
   - file: .agents/hooks/handlers/activity-coordination.sh
     source: .enterprise/governance/hooks/handlers/activity-coordination.sh
     sha256: eb775b08a234a2763c39abe2055fe52397339d13ac776f5415bb52993416deed
   - file: .agents/hooks/handlers/ado-branch-guard.sh
     source: .enterprise/governance/hooks/handlers/ado-branch-guard.sh
-    sha256: 6f4b4278c67a10bbfaceb39d9971df68c12617491e6720eaaa1a1bcda1a26463
+    sha256: c69694367b4acc60325291ac89fb69fc36960c8aeb9e5d33d0c2c77cb2b8704c
   - file: .agents/hooks/handlers/ado-inbox-check.sh
     source: .enterprise/governance/hooks/handlers/ado-inbox-check.sh
     sha256: c45bba4c1e6cb33747f5ef02f3e7f37a8239a8000623e9ef04e443f018417a17
   - file: .agents/hooks/handlers/ado-on-plan-write.sh
     source: .enterprise/governance/hooks/handlers/ado-on-plan-write.sh
-    sha256: 7d2ca43236aa2322eac4bf0a3b33ce7d21793f234a72eebb42ea6c0b7530f13a
+    sha256: 4272efe58376b85b5c079557f70bfc1a648d2bf9eb1079d5a4597fcd680480e1
   - file: .agents/hooks/handlers/ado-pr-link.sh
     source: .enterprise/governance/hooks/handlers/ado-pr-link.sh
-    sha256: c6a78ff7428edb094fdc60f0fc1e1c9f23c9924bb0c5986cfe75f04a31b0518c
+    sha256: 5e35e484f0e37e89fb60eaf566342fce69f40e52c7977b5e80900209354fcc64
   - file: .agents/hooks/handlers/ado-preflight-gate.sh
     source: .enterprise/governance/hooks/handlers/ado-preflight-gate.sh
-    sha256: db9ee28e20b231b5be73e4f7d09b37c851264a0d17c9dc334a7021ff845fda7a
+    sha256: b6a85f4e373bd1de866a1bfc850f47bac8dfdf1f0022945bea079b6befea395b
   - file: .agents/hooks/handlers/ado-tag-close.sh
     source: .enterprise/governance/hooks/handlers/ado-tag-close.sh
-    sha256: 0b853e0fbb8107984dce75a59fcbde7a614dcb55454fd09f5c836eb1567fa27b
+    sha256: b31016a9f92f50b3b31ae1cd5f24c473ed922090a070f9896da54b6a759f49a1
   - file: .agents/hooks/handlers/ado-task-progress.sh
     source: .enterprise/governance/hooks/handlers/ado-task-progress.sh
-    sha256: 4d9ec7a81f49cf65597390add7e318e3cec4d762c37d8c2f674010cd07e39d1b
+    sha256: 74257f9f10fc5df84b233e414827df9cc7f8adba9e082fa6dec47271b0f6c41a
   - file: .agents/hooks/handlers/build-resource-guard.sh
     source: .enterprise/governance/hooks/handlers/build-resource-guard.sh
     sha256: a0eba699e3f0a61a8de38694d3fcb0c93013769f7304115e1ddb7465ed94577d
@@ -613,13 +613,13 @@ handlers:
     sha256: 616768a0dbf5b839cea29286dda2364ff195c56f7131e25969054a5223e86626
   - file: .agents/hooks/handlers/claude-md-guard.sh
     source: .enterprise/governance/hooks/handlers/claude-md-guard.sh
-    sha256: fb0b8631bb316c43702ff652f32ed87e80c9eff24cb27c117517d4a22848a6dc
+    sha256: 6e703707db4a88024608949b2a5a82a8ab187017628a2b7879a37bc09fdbfd9b
   - file: .agents/hooks/handlers/code-index-guard.sh
     source: .enterprise/governance/hooks/handlers/code-index-guard.sh
-    sha256: bd3229a912c0f8f38ebba25df7eb42b689164f50a8404371e58dd1e6de80c8e1
+    sha256: 1f478c12180773183986d0c810caf4769a762fa383aae2e61bf1293365c8a03c
   - file: .agents/hooks/handlers/code-index-post-edit.sh
     source: .enterprise/governance/hooks/handlers/code-index-post-edit.sh
-    sha256: c8e1b0aa0dad1375ce4d4375ea8090ef825ad09cff2f3a0a91361ccf36ba2791
+    sha256: afda9b523800931301050ef899042c3020f128bce8de608d40f0aabb43e68576
   - file: .agents/hooks/handlers/governance-context-state.cjs
     source: .enterprise/governance/hooks/handlers/governance-context-state.cjs
     sha256: 3767def30c2c9b50a02d02f24d6f68ee1cb4064c4b6ad3f2fe6aa03c04a9afac
@@ -640,10 +640,13 @@ handlers:
     sha256: bc6c47fc48c6cef44d9a25346ba39ca50dc16567bcc647a1606251749fb06e1e
   - file: .agents/hooks/handlers/plan-lint.sh
     source: .enterprise/governance/hooks/handlers/plan-lint.sh
-    sha256: 6fdb00bbb7c46bf7765e10999c5d18536c18aca1ffb5e864d2b6b6bf5c6fb17d
+    sha256: 60664daa58e5e1360dc202bbec4241b3ffb30c92076ad614a1de16b9326acb93
   - file: .agents/hooks/handlers/pre-compact.sh
     source: .enterprise/governance/hooks/handlers/pre-compact.sh
     sha256: 182c44d6e4dc15aec01bb791fd0dc012a37d644c9837972d9d7a266ec03eb460
+  - file: .agents/hooks/handlers/risky-command-gate.cjs
+    source: .enterprise/governance/hooks/handlers/risky-command-gate.cjs
+    sha256: e5f328eebbd4e0b61700996f0500e3df05a5606d53902f48d1e9ce0cad438428
   - file: .agents/hooks/handlers/rtk-rewrite.sh
     source: .enterprise/governance/hooks/handlers/rtk-rewrite.sh
     sha256: 35a4e8af844828a29aa71e724fc28c9a668682c83575cb215c2123698a688a1a
