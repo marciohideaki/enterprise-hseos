@@ -1,0 +1,413 @@
+# UX/UI heuristics contract — kit-agnostic.
+# Sources: Nielsen 10 usability heuristics; Design System V2 core spec principles DS001-DS010
+# and chapter rules (8 component contract, 9 states, 11 accessibility, 21 async/feedback,
+# 22 overlays/confirmation, 26 AI interfaces, 28-30 page contract/acceptance/gates, 34 gates).
+#
+# validation:
+#   automated  a deterministic gate can fail the build (no human judgment needed to decide)
+#   hybrid     a gate checks a necessary part; a human review decides the rest
+#   manual     review only; evidence must be recorded; never reported as pass without evidence
+# mechanism: one or more " + " separated items "<kind>:<detail>" where kind is
+#   one of: lint rule, axe rule, playwright check, schema, review (written as eslint, axe, playwright, schema, review)
+# automated => no "review" item; manual => only "review"; hybrid => at least one gate item and "review".
+# Structural validation: test/test-ui-engineering-contracts.js
+version: "1.0.0"
+spec_authority: "design-system-spec.md (DS V2 core, chapters 1-39, accepted 2026-12-16)"
+rules:
+  # --- Nielsen 1: Visibility of system status ---
+  - id: UX-H01-001
+    title: Remote regions show loading, ready, empty, error and stale as distinct states
+    source: Nielsen 1
+    validation: automated
+    mechanism: "playwright:ui-states"
+    test_hint: "Mock the route to delay/empty/fail; assert each state marker (data-state) is rendered and exclusive."
+  - id: UX-H01-002
+    title: A pending request shows activity and blocks concurrent submissions without losing focus
+    source: Nielsen 1
+    validation: hybrid
+    mechanism: "playwright:pending-state + review"
+    test_hint: "Click submit with a held response; assert aria-busy or disabled+label, one request only, focus stays; review judges clarity."
+  - id: UX-H01-003
+    title: Stale data that influences a decision is flagged
+    source: Nielsen 1
+    validation: hybrid
+    mechanism: "playwright:stale-marker + review"
+    test_hint: "Serve data with an old lastUpdated; assert the stale marker; review decides whether the flag is sufficient."
+  # --- Nielsen 2: Match between system and the real world ---
+  - id: UX-H02-001
+    title: User-facing text uses domain language and i18n keys, no internal identifiers
+    source: Nielsen 2
+    validation: hybrid
+    mechanism: "eslint:i18next/no-literal-string + review"
+    test_hint: "Lint forbids literal strings in JSX; review checks terminology against the product glossary."
+  - id: UX-H02-002
+    title: Dates, numbers and currency use locale-aware formatting; date-only is not converted to an instant
+    source: Nielsen 2
+    validation: hybrid
+    mechanism: "playwright:locale-render + review"
+    test_hint: "Render with two locales/timezones; assert the same date-only value is unchanged."
+  # --- Nielsen 3: User control and freedom ---
+  - id: UX-H03-001
+    title: Leave, discard edit, cancel task and cancel a domain effect are distinct commands
+    source: Nielsen 3
+    validation: manual
+    mechanism: "review"
+    test_hint: "Checklist per page: each exit control has its own label and effect; Escape never triggers a domain action."
+  - id: UX-H03-002
+    title: Escape and back do not trigger an unrequested domain action
+    source: DS024
+    validation: automated
+    mechanism: "playwright:escape-no-side-effect"
+    test_hint: "Open an overlay with a pending change, press Escape; assert no mutation request was sent."
+  # --- Nielsen 4: Consistency and standards ---
+  - id: UX-H04-001
+    title: Use the kit component where the kit has one
+    source: Nielsen 4
+    validation: hybrid
+    mechanism: "eslint:no-restricted-syntax(raw-elements) + review"
+    test_hint: "Lint flags raw button/input/select/table/dialog outside adapters; review checks componentIds against the catalog."
+  - id: UX-H04-002
+    title: Same state names, severities and feedback channels across the journey
+    source: Nielsen 4
+    validation: manual
+    mechanism: "review"
+    test_hint: "Compare info/success/warning/error usage against DS128; red is not used for all notifications."
+  # --- Nielsen 5: Error prevention ---
+  - id: UX-H05-001
+    title: Action risk class is declared and the confirmation type is proportional
+    source: Nielsen 5
+    validation: automated
+    mechanism: "schema:page.schema.json"
+    test_hint: "Validate the page contract; irreversibleChange/domainTransaction require explicit confirmation; read allows only confirmation type none."
+  - id: UX-H05-002
+    title: Form validation preserves entered values and moves focus to the error summary
+    source: Nielsen 5
+    validation: automated
+    mechanism: "playwright:form-invalid"
+    test_hint: "Submit an invalid form; assert values kept, error summary focused, each error links to its field."
+  # --- Nielsen 6: Recognition rather than recall ---
+  - id: UX-H06-001
+    title: Objects are identified by human-readable context, not only by id
+    source: Nielsen 6
+    validation: manual
+    mechanism: "review"
+    test_hint: "Detail and confirmation screens show name/summary of the affected object."
+  - id: UX-H06-002
+    title: Filters, search and sort state survive navigation to detail and back
+    source: Nielsen 6
+    validation: automated
+    mechanism: "playwright:state-restore"
+    test_hint: "Apply filter, open detail, go back; assert URL/query and results are restored (scenario GA12)."
+  # --- Nielsen 7: Flexibility and efficiency of use ---
+  - id: UX-H07-001
+    title: Every function is keyboard operable with visible focus
+    source: Nielsen 7
+    validation: hybrid
+    mechanism: "playwright:keyboard-walk + axe:focus-order-semantics + review"
+    test_hint: "Tab through the page; assert focus indicator on each stop and no keyboard trap; review judges order."
+  # --- Nielsen 8: Aesthetic and minimalist design ---
+  - id: UX-H08-001
+    title: No color literals, no inline styles outside the allowlist
+    source: Nielsen 8
+    validation: automated
+    mechanism: "eslint:ds/no-color-literals + eslint:ds/no-inline-style"
+    test_hint: "Fixture file with #fff, rgb() and style={{}} must produce lint errors."
+  - id: UX-H08-002
+    title: Updates do not shift actions under the pointer
+    source: DS020
+    validation: hybrid
+    mechanism: "playwright:layout-shift + review"
+    test_hint: "Measure the primary action bounding box before and after a data refresh; allow zero shift."
+  # --- Nielsen 9: Help users recognize, diagnose and recover from errors ---
+  - id: UX-H09-001
+    title: Error state explains the problem and offers a recovery action
+    source: Nielsen 9
+    validation: hybrid
+    mechanism: "playwright:ui-states + review"
+    test_hint: "Fail the request; assert the error marker and a retry/back control exist; review judges the copy."
+  - id: UX-H09-002
+    title: Systemic failure shows a support identifier and no stack trace or secret
+    source: DS122
+    validation: hybrid
+    mechanism: "playwright:error-body-scan + review"
+    test_hint: "Return 500 with correlation id; assert the id is shown and the DOM has no stack-trace patterns."
+  # --- Nielsen 10: Help and documentation ---
+  - id: UX-H10-001
+    title: Empty state states the absence and the next action
+    source: Nielsen 10
+    validation: hybrid
+    mechanism: "playwright:ui-states + review"
+    test_hint: "Return an empty list; assert the empty marker and a primary next action; review judges the guidance."
+  # --- DS principles ---
+  - id: UX-DS001-001
+    title: A canonical kit is declared by the product and consulted before generating UI
+    source: DS001
+    validation: hybrid
+    mechanism: "schema:page.schema.json(kit) + review"
+    test_hint: "Every page contract names the kit and version; review confirms the catalog was consulted."
+  - id: UX-DS002-001
+    title: Overlays and portals keep theme, locale and focus context
+    source: DS002
+    validation: hybrid
+    mechanism: "playwright:overlay-theme + review"
+    test_hint: "Switch to the alternative theme, open a dialog and a toast; assert computed tokens match the page (scenario GA20)."
+  - id: UX-DS003-001
+    title: No direct import of vendor visual libraries outside adapters
+    source: DS003
+    validation: automated
+    mechanism: "eslint:no-restricted-imports"
+    test_hint: "Fixture importing a configured vendor package outside the adapter folder must fail lint."
+  - id: UX-DS003-002
+    title: No dependence on vendor CSS classes or vendor token names
+    source: DS003
+    validation: automated
+    mechanism: "eslint:no-restricted-syntax(vendor-class-prefix)"
+    test_hint: "Configure vendorClassPrefixes; a className string starting with a vendor prefix must fail lint."
+  - id: UX-DS004-001
+    title: Only documented variants, slots and props of the kit are used
+    source: DS004
+    validation: hybrid
+    mechanism: "schema:typescript-props + review"
+    test_hint: "tsc --noEmit rejects undocumented props; review checks className is not used to override internals."
+  - id: UX-DS005-001
+    title: Success wording only after authority confirmation
+    source: DS005
+    validation: hybrid
+    mechanism: "playwright:pending-no-success + review"
+    test_hint: "Hold the mutation response; assert no 'saved/applied/published' marker before the confirmed response."
+  - id: UX-DS005-002
+    title: Intent, processing, persistence and effective effect are distinguishable
+    source: DS005
+    validation: manual
+    mechanism: "review"
+    test_hint: "Page contract states list each stage; review verifies the UI shows them separately."
+  - id: UX-DS006-001
+    title: WCAG 2.2 AA is evaluated on the composed page, not only per component
+    source: DS006
+    validation: hybrid
+    mechanism: "axe:wcag22aa-tags + review"
+    test_hint: "Run axe with tags wcag2a,wcag2aa,wcag21a,wcag21aa,wcag22aa on every declared page state; manual checklist for the rest."
+  - id: UX-DS007-001
+    title: Confirmation is proportional to risk; simple reversible actions are not interrupted
+    source: DS007
+    validation: hybrid
+    mechanism: "schema:page.schema.json(risk,confirmation) + review"
+    test_hint: "Schema enforces risk/confirmation consistency; review checks the class matches the real effect (risk may be raised, never lowered)."
+  - id: UX-DS008-001
+    title: Hiding a control is not authorization; the backend denies and the UI reconciles
+    source: DS008
+    validation: manual
+    mechanism: "review"
+    test_hint: "Cross-repo evidence: backend test denies the action after permission revocation (scenario GA24); UI shows the denial."
+  - id: UX-DS009-001
+    title: A component or pattern is not stable without contract, tests and in-context review
+    source: DS009
+    validation: manual
+    mechanism: "review"
+    test_hint: "Kit maintainers record lifecycle evidence; product review checks that the used component lifecycle is stable."
+  - id: UX-DS010-001
+    title: Delivery records kit version, contract version and validation evidence
+    source: DS010
+    validation: hybrid
+    mechanism: "schema:page.schema.json(pageContractVersion) + review"
+    test_hint: "Contract carries kit version and pageContractVersion; CI artifact stores the gate reports."
+  # --- Chapter 8: component contract ---
+  - id: UX-C08-001
+    title: style prop is forbidden by default on stabilized transactional components
+    source: cap. 8 (DS018)
+    validation: automated
+    mechanism: "eslint:react/forbid-dom-props(style)"
+    test_hint: "style={{ ... }} on a kit component fails lint unless the property is in the allowlist."
+  - id: UX-C08-002
+    title: Events express intent or observable result without assuming a domain effect occurred
+    source: cap. 8 (DS018)
+    validation: manual
+    mechanism: "review"
+    test_hint: "Handler names such as onRequestEdit/onValueChange; no onSaved fired before confirmation."
+  # --- Chapter 9: states ---
+  - id: UX-C09-001
+    title: Action controls keep dimensions and accessible name while pending
+    source: cap. 9 (DS019)
+    validation: automated
+    mechanism: "playwright:pending-geometry"
+    test_hint: "Compare bounding box and accessible name before and during pending."
+  - id: UX-C09-002
+    title: Critical information is never only in a tooltip of a disabled element
+    source: cap. 9 (DS019)
+    validation: manual
+    mechanism: "review"
+    test_hint: "A disabled primary action has an adjacent text explaining why when the reason is needed to proceed."
+  - id: UX-C09-003
+    title: Focus remains perceptible in error and pending states
+    source: cap. 9 (DS020)
+    validation: hybrid
+    mechanism: "playwright:focus-visible-states + review"
+    test_hint: "Focus a control in error and pending states; assert a non-zero focus outline/box-shadow."
+  # --- Chapter 11: accessibility and responsiveness ---
+  - id: UX-C11-001
+    title: Mobile 390 px has no horizontal scroll
+    source: cap. 11 (DS026)
+    validation: automated
+    mechanism: "playwright:mobile-overflow"
+    test_hint: "Viewport 390x844; assert documentElement.scrollWidth <= clientWidth for each declared page state."
+  - id: UX-C11-002
+    title: Reflow at 320 CSS px keeps all information and actions
+    source: cap. 11 (DS026)
+    validation: hybrid
+    mechanism: "playwright:mobile-overflow(320) + review"
+    test_hint: "Viewport 320x640; no horizontal overflow outside data-table scroll containers; review checks content loss."
+  - id: UX-C11-003
+    title: Primary touch targets are at least 44x44 CSS px
+    source: cap. 11 (DS026)
+    validation: automated
+    mechanism: "playwright:target-size"
+    test_hint: "At 390 px, assert bounding box >= 44x44 for elements marked as primary actions."
+  - id: UX-C11-004
+    title: Dialog has a name, initial focus, containment and focus return
+    source: cap. 11 (DS024)
+    validation: hybrid
+    mechanism: "playwright:dialog-focus + axe:aria-dialog-name + review"
+    test_hint: "Open and close by keyboard; assert accessible name, focus inside, return to the trigger (scenario GA19)."
+  - id: UX-C11-005
+    title: Contrast and non-color cues
+    source: cap. 11 (DS025)
+    validation: hybrid
+    mechanism: "axe:color-contrast + review"
+    test_hint: "Run in a real browser (Playwright); jsdom cannot compute color-contrast. Review checks color is never the only cue."
+  - id: UX-C11-006
+    title: Accessible authentication does not block paste or password managers
+    source: cap. 11 (DS027)
+    validation: hybrid
+    mechanism: "playwright:paste-allowed + review"
+    test_hint: "Paste into credential and code fields; assert the value is accepted; review the alternative path."
+  # --- Chapter 21: async data, feedback, recovery ---
+  - id: UX-C21-001
+    title: Unavailable, forbidden, empty and stale have distinct states and messages
+    source: cap. 21 (DS120)
+    validation: automated
+    mechanism: "playwright:ui-states"
+    test_hint: "Render each state from the page contract list; assert distinct markers and texts."
+  - id: UX-C21-002
+    title: Later refreshes keep valid content and indicate update; skeleton does not fake known data
+    source: cap. 21 (DS121)
+    validation: hybrid
+    mechanism: "playwright:refresh-keeps-content + review"
+    test_hint: "Trigger a refetch; assert previous rows remain with an updating indicator."
+  - id: UX-C21-003
+    title: Partial failures show the available parts and the restriction
+    source: cap. 21 (DS122)
+    validation: automated
+    mechanism: "playwright:ui-states(partial)"
+    test_hint: "Fail one of N regional requests; assert other regions render and the failed one shows its error."
+  - id: UX-C21-004
+    title: No optimistic success for financial, access or irreversible effects
+    source: cap. 21 (DS123)
+    validation: hybrid
+    mechanism: "playwright:pending-no-success + review"
+    test_hint: "Hold the response of an irreversible action; assert pending state and no success marker."
+  - id: UX-C21-005
+    title: Percentage progress only over a known unit; indeterminate otherwise
+    source: cap. 21 (DS125)
+    validation: manual
+    mechanism: "review"
+    test_hint: "Review progress indicators against the data source of the percentage."
+  # --- Chapter 22: overlays and confirmation ---
+  - id: UX-C22-001
+    title: Feedback channel matches scope (field, region, page); toast is never the only instruction
+    source: cap. 22 (DS127)
+    validation: manual
+    mechanism: "review"
+    test_hint: "Field errors at the field; critical instruction not only in a toast (scenario GA18)."
+  - id: UX-C22-002
+    title: Decision dialog avoids symmetric ambiguous labels (Yes/No) without context
+    source: cap. 22 (DS129)
+    validation: hybrid
+    mechanism: "eslint:ds/no-ambiguous-dialog-labels + review"
+    test_hint: "Configurable lint on literal labels Yes/No/OK in dialog actions; review judges the rest."
+  - id: UX-C22-003
+    title: Confirmation names the object, scope, consequence and final action
+    source: cap. 22 (DS132)
+    validation: hybrid
+    mechanism: "playwright:confirm-content + review"
+    test_hint: "Open the confirmation of an irreversible action; assert the object name and the consequence text are present."
+  - id: UX-C22-004
+    title: Overlays are not stacked without a defined focus and close order
+    source: cap. 22 (DS131)
+    validation: manual
+    mechanism: "review"
+    test_hint: "Review any flow that opens an overlay from an overlay."
+  # --- Chapter 26: AI interfaces ---
+  - id: UX-C26-001
+    title: Generated content is labeled as AI-generated and distinct from verified facts
+    source: cap. 26 (DS152)
+    validation: automated
+    mechanism: "playwright:ai-label"
+    test_hint: "On pages declaring aiContent, every [data-ai-generated] block has the visible label text (scenario GA28)."
+  - id: UX-C26-002
+    title: Answers that depend on data show sources, date or version and access limits
+    source: cap. 26 (DS154)
+    validation: hybrid
+    mechanism: "playwright:ai-sources + review"
+    test_hint: "Assert the source list exists and every link resolves from the response; review checks references are real."
+  - id: UX-C26-003
+    title: Recommendation is separated from the authorized action
+    source: cap. 26 (DS152, DS155)
+    validation: hybrid
+    mechanism: "schema:page.schema.json(aiContent,actions) + playwright:ai-action-review + review"
+    test_hint: "Executable AI actions list risk and confirmation; the UI requires the review step before execution."
+  - id: UX-C26-004
+    title: Streaming states are distinct and stopping does not promise to cancel an accepted tool action
+    source: cap. 26 (DS153)
+    validation: hybrid
+    mechanism: "playwright:stream-states + review"
+    test_hint: "Stop mid-stream after a tool action is accepted; assert the UI does not state it was cancelled (scenario GA29)."
+  - id: UX-C26-005
+    title: Generated Markdown/HTML goes through the sanitizing renderer; no arbitrary HTML
+    source: cap. 26 (DS157)
+    validation: automated
+    mechanism: "eslint:react/no-danger + playwright:ai-render-sanitized"
+    test_hint: "Feed a script tag and an off-allowlist link via the generated content; assert it is not executed or rendered."
+  - id: UX-C26-006
+    title: No numeric confidence without a validated and documented method
+    source: cap. 26 (DS154)
+    validation: manual
+    mechanism: "review"
+    test_hint: "Any confidence number links to its method documentation."
+  # --- Chapters 28-30: page contract, acceptance, gates ---
+  - id: UX-C28-001
+    title: Every page has a valid page contract instance
+    source: cap. 28 (DS164)
+    validation: automated
+    mechanism: "schema:page.schema.json"
+    test_hint: "Validate all *.page.json with ajv (2020-12); missing required states fails."
+  - id: UX-C28-002
+    title: Page contract componentIds exist in the kit catalog
+    source: cap. 28 (DS163)
+    validation: hybrid
+    mechanism: "schema:kit-catalog-lookup + review"
+    test_hint: "Product script compares componentIds with the kit catalog; unknown ids fail; gaps are recorded."
+  - id: UX-C29-001
+    title: Acceptance scenarios of the page contract have an executable test or recorded evidence
+    source: cap. 29 (DS165)
+    validation: hybrid
+    mechanism: "schema:page.schema.json(acceptance) + review"
+    test_hint: "Every acceptance id maps to a spec file or an evidence link."
+  - id: UX-C30-001
+    title: Risk class of each action is declared and may be raised but not lowered by the UI
+    source: cap. 30 (DS167)
+    validation: hybrid
+    mechanism: "schema:page.schema.json(risk) + review"
+    test_hint: "Schema enum read/reversibleChange/sensitiveChange/irreversibleChange/domainTransaction; review compares with the real effect."
+  # --- Chapter 34: verification gates ---
+  - id: UX-C34-001
+    title: Gates are not weakened to pass; exceptions are scoped to a rule, file and period
+    source: cap. 34 (DS060)
+    validation: manual
+    mechanism: "review"
+    test_hint: "Diff of gate configuration is reviewed; any exception carries owner, scope, expiry."
+  - id: UX-C34-002
+    title: Visual regression runs with controlled viewport, fonts, data, clock and animations
+    source: cap. 34 (DS059)
+    validation: hybrid
+    mechanism: "playwright:screenshot + review"
+    test_hint: "toHaveScreenshot with fixed viewport, mocked time and reduced motion; differences reviewed and explained, no bulk approval."

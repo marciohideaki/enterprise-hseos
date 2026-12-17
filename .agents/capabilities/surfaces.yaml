@@ -36,6 +36,7 @@ component_classes:
   capability:ado: module
   capability:sandbox: module
   capability:readiness: module
+  capability:ui-engineering: module
   capability:solo: module
   capability:verification: module
   capability:research: module

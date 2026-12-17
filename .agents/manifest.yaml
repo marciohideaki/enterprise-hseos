@@ -24,7 +24,7 @@ platforms:
   - codex
   - goose
 counts:
-  skills: 54
+  skills: 55
   hooks: 47
   commands: 9
   handlers: 30
@@ -291,6 +291,11 @@ skills:
     quick: .enterprise/governance/agent-skills/threat-modeling/SKILL-QUICK.md
     output: .agents/skills/threat-modeling/SKILL.md
     hash: 1c6f91980af560d202a6890ae49c416400af8cc0dc310a36fbc8f0e62e1a5f6f
+  - name: ui-engineering
+    source: .enterprise/governance/agent-skills/ui-engineering/SKILL.md
+    quick: .enterprise/governance/agent-skills/ui-engineering/SKILL-QUICK.md
+    output: .agents/skills/ui-engineering/SKILL.md
+    hash: 58f28353010031ff95c6851b4ffd8d1bc7e87211e13d9222227150a77326d630
   - name: verification-before-completion
     source: .enterprise/governance/agent-skills/verification-before-completion/SKILL.md
     quick: .enterprise/governance/agent-skills/verification-before-completion/SKILL-QUICK.md

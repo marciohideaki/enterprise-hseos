@@ -1,0 +1,612 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hseos.dev/schemas/ui-engineering/page.schema.json",
+  "title": "UI page contract",
+  "description": "Executable form of the universal page contract (Design System V2 Annex I, DS164). One instance per page or route family. Kit-agnostic: the product declares its canonical kit in the instance.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "pageId",
+    "pageContractVersion",
+    "owner",
+    "kit",
+    "route",
+    "surfaceProfile",
+    "runtimeProfile",
+    "archetype",
+    "interactionRisk",
+    "remoteData",
+    "componentIds",
+    "states",
+    "actions",
+    "permissions",
+    "a11y",
+    "i18n",
+    "acceptance"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "pageId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(\\.[a-z][a-zA-Z0-9]*)+$",
+      "description": "Stable dotted id, for example policies.incident or customers.list."
+    },
+    "pageContractVersion": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "owner": {
+      "type": "string",
+      "minLength": 1
+    },
+    "kit": {
+      "type": "object",
+      "description": "Canonical design-system kit declared in the product AGENTS.md (DS001).",
+      "additionalProperties": false,
+      "required": ["name", "version"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "catalogRef": {
+          "type": "string",
+          "description": "Where the component catalog or llms.txt of the kit lives."
+        }
+      }
+    },
+    "route": {
+      "type": "string",
+      "pattern": "^/",
+      "description": "Route pattern, for example /policies/incident or /customers/:id."
+    },
+    "surfaceProfile": {
+      "type": "string",
+      "minLength": 1
+    },
+    "runtimeProfile": {
+      "type": "string",
+      "enum": ["web-react", "web-other"]
+    },
+    "archetype": {
+      "type": "string",
+      "enum": ["public-content", "listing", "detail", "create-edit", "dashboard", "configuration", "workspace", "journey", "chat-copilot"]
+    },
+    "interactionRisk": {
+      "$ref": "#/$defs/risk",
+      "description": "Highest risk class among the page actions (DS167)."
+    },
+    "domainProfiles": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true,
+      "default": []
+    },
+    "remoteData": {
+      "type": "boolean",
+      "description": "True when any region is fed by remote data. Then loading, ready, empty and error states are required."
+    },
+    "multiRegion": {
+      "type": "boolean",
+      "description": "True when independent regions can fail separately. Then the partial state is required."
+    },
+    "aiContent": {
+      "type": "boolean",
+      "description": "True when the page renders model-generated content (DS152-DS157). Then the ai block is required."
+    },
+    "componentIds": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true,
+      "minItems": 1,
+      "description": "Kit component ids used by the page. Resolved against the kit catalog by the product."
+    },
+    "states": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/state"
+      },
+      "description": "Every state the page can show, with how it is triggered and which test proves it."
+    },
+    "actions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/action"
+      }
+    },
+    "permissions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true,
+      "description": "Permission names for integration. The field does not authorize anything (DS008)."
+    },
+    "permissionsNote": {
+      "type": "string",
+      "description": "Where the backend enforces these permissions (test or endpoint reference)."
+    },
+    "requirements": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^DS\\d{3}$"
+      },
+      "uniqueItems": true
+    },
+    "acceptance": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^GA\\d{2}$"
+      },
+      "uniqueItems": true,
+      "description": "Universal acceptance scenarios (chapter 29) that apply to the page."
+    },
+    "a11y": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["axeTags", "checks"],
+      "properties": {
+        "axeTags": {
+          "type": "array",
+          "items": {
+            "enum": ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]
+          },
+          "uniqueItems": true,
+          "contains": {
+            "const": "wcag22aa"
+          }
+        },
+        "checks": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "method"],
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "A11Y-* id from accessibility.yaml or UX-* id from heuristics.yaml."
+              },
+              "method": {
+                "enum": ["axe", "playwright", "manual"]
+              },
+              "evidence": {
+                "type": "string",
+                "description": "Test path or recorded evidence link; required for manual checks at delivery."
+              }
+            }
+          }
+        },
+        "mobileViewports": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 280
+          },
+          "default": [390]
+        }
+      }
+    },
+    "i18n": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["locales", "defaultLocale", "keyNamespace"],
+      "properties": {
+        "locales": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "defaultLocale": {
+          "type": "string"
+        },
+        "keyNamespace": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "ai": {
+      "type": "object",
+      "description": "Declarations for AI-generated content surfaces (chapter 26).",
+      "additionalProperties": false,
+      "required": ["generatedLabelMarker", "evidenceShown", "recommendationSeparatedFromAction"],
+      "properties": {
+        "generatedLabelMarker": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Selector or attribute that marks each generated block, for example [data-ai-generated]."
+        },
+        "evidenceShown": {
+          "const": true
+        },
+        "recommendationSeparatedFromAction": {
+          "const": true
+        },
+        "sourcesMarker": {
+          "type": "string"
+        }
+      }
+    },
+    "exceptions": {
+      "type": "array",
+      "description": "Registered exceptions scoped to a rule, file or component with period and approver (DS060).",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["rule", "scope", "expires", "approver"],
+        "properties": {
+          "rule": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string"
+          },
+          "expires": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "approver": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "remoteData": {
+            "const": true
+          }
+        },
+        "required": ["remoteData"],
+        "type": "object"
+      },
+      "then": {
+        "properties": {
+          "states": {
+            "allOf": [
+              {
+                "contains": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "const": "loading"
+                    }
+                  },
+                  "required": ["id"]
+                },
+                "type": "array"
+              },
+              {
+                "contains": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "const": "ready"
+                    }
+                  },
+                  "required": ["id"]
+                },
+                "type": "array"
+              },
+              {
+                "contains": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "const": "empty"
+                    }
+                  },
+                  "required": ["id"]
+                },
+                "type": "array"
+              },
+              {
+                "contains": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "const": "error"
+                    }
+                  },
+                  "required": ["id"]
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "multiRegion": {
+            "const": true
+          }
+        },
+        "required": ["multiRegion"],
+        "type": "object"
+      },
+      "then": {
+        "properties": {
+          "states": {
+            "contains": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "const": "partial"
+                }
+              },
+              "required": ["id"]
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "aiContent": {
+            "const": true
+          }
+        },
+        "required": ["aiContent"],
+        "type": "object"
+      },
+      "then": {
+        "required": ["ai"],
+        "properties": {
+          "ai": true
+        },
+        "type": "object"
+      }
+    },
+    {
+      "description": "A page that mutates must show the success state of the confirmed outcome (DS005).",
+      "if": {
+        "properties": {
+          "actions": {
+            "contains": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "enum": ["mutate", "execute"]
+                }
+              },
+              "required": ["kind"]
+            },
+            "type": "array"
+          }
+        },
+        "required": ["actions"],
+        "type": "object"
+      },
+      "then": {
+        "properties": {
+          "states": {
+            "contains": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "const": "success"
+                }
+              },
+              "required": ["id"]
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      }
+    }
+  ],
+  "$defs": {
+    "risk": {
+      "enum": ["read", "reversibleChange", "sensitiveChange", "irreversibleChange", "domainTransaction"]
+    },
+    "state": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "trigger", "test"],
+      "properties": {
+        "id": {
+          "enum": ["loading", "ready", "empty", "noResults", "error", "unavailable", "forbidden", "stale", "partial", "success", "pending"]
+        },
+        "trigger": {
+          "type": "string",
+          "minLength": 1,
+          "description": "How the state is produced in a test: route mock, fixture, permission, clock, for example 'route GET /api/x delayed 2s'."
+        },
+        "test": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Test file (and optionally title) that asserts the state."
+        },
+        "marker": {
+          "type": "string",
+          "description": "Selector asserting the state, for example [data-state=\"empty\"]."
+        }
+      }
+    },
+    "action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "risk", "confirmation"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": ["navigate", "query", "mutate", "execute"]
+        },
+        "risk": {
+          "$ref": "#/$defs/risk"
+        },
+        "confirmation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type"],
+          "properties": {
+            "type": {
+              "enum": ["none", "undo", "review", "explicit", "review-and-explicit"],
+              "description": "none: no interruption. undo: reversible with an undo affordance. review: scope/diff review before commit. explicit: explicit command naming object, scope and consequence. review-and-explicit: both."
+            }
+          }
+        },
+        "authorizedBy": {
+          "type": "string",
+          "description": "Responsible authority that confirms the effect (normally the backend endpoint)."
+        },
+        "test": {
+          "type": "string"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "risk": {
+                "const": "read"
+              }
+            },
+            "type": "object"
+          },
+          "then": {
+            "properties": {
+              "confirmation": {
+                "properties": {
+                  "type": {
+                    "const": "none"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "type": "object"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "risk": {
+                "const": "reversibleChange"
+              }
+            },
+            "type": "object"
+          },
+          "then": {
+            "properties": {
+              "confirmation": {
+                "properties": {
+                  "type": {
+                    "enum": ["none", "undo"]
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "type": "object"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "risk": {
+                "const": "sensitiveChange"
+              }
+            },
+            "type": "object"
+          },
+          "then": {
+            "properties": {
+              "confirmation": {
+                "properties": {
+                  "type": {
+                    "enum": ["review", "explicit", "review-and-explicit"]
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "type": "object"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "risk": {
+                "enum": ["irreversibleChange", "domainTransaction"]
+              }
+            },
+            "type": "object"
+          },
+          "then": {
+            "properties": {
+              "confirmation": {
+                "properties": {
+                  "type": {
+                    "enum": ["explicit", "review-and-explicit"]
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "type": "object"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": ["mutate", "execute"]
+              }
+            },
+            "required": ["kind"],
+            "type": "object"
+          },
+          "then": {
+            "required": ["authorizedBy"],
+            "properties": {
+              "risk": {
+                "not": {
+                  "const": "read"
+                }
+              },
+              "authorizedBy": true
+            },
+            "type": "object"
+          }
+        }
+      ]
+    }
+  }
+}
