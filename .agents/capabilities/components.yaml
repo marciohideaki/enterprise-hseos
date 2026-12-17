@@ -411,6 +411,16 @@ components:
       - self-verification
       - verification-before-completion
 
+  - id: capability:ui-engineering
+    family: capability
+    name: UI Engineering
+    description: Kit-agnostic web UI standards, heuristics and accessibility contracts, page contract schema and CI gate templates (lint, axe, states, mobile) consumed by products that declare a canonical design-system kit.
+    prerequisites:
+      - "the product declares its canonical design-system kit in its AGENTS.md; this capability supplies the verification, not the components"
+      - "gate templates need Playwright and @axe-core/playwright in the product; contrast checks require a real browser (jsdom cannot compute color-contrast)"
+    skills:
+      - ui-engineering
+
   - id: capability:solo
     family: capability
     name: Solo Execution

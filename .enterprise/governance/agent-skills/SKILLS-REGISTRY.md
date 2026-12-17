@@ -237,6 +237,17 @@ version: "1.5"
 
 ---
 
+### ui-engineering
+**Description:** Kit-agnostic web UI standards (`ui-web-standards`) — states, proportional confirmation, WCAG 2.2 AA, i18n, no color literals / inline styles / vendor imports, AI-generated content patterns; contracts (heuristics, accessibility, page schema) and CI gate templates. Overrides aesthetic skills in a product with a design system.
+**Load when:** building, changing or reviewing web UI (pages, components, forms, dialogs, tables, dashboards, AI-assistant surfaces) in a product that declares a canonical design-system kit; adding UI quality gates to a product.
+**Triggers:** `web UI`, `React page`, `component`, `design system`, `kit`, `states loading empty error`, `WCAG 2.2`, `axe`, `page contract`, `heuristics`, `UI review`, `DS003`, `AI-generated content`
+**Tier 1:** `.enterprise/governance/agent-skills/ui-engineering/SKILL-QUICK.md`
+**Tier 2:** `.enterprise/governance/agent-skills/ui-engineering/SKILL.md`
+**Cost:** Tier 1 = low | Tier 2 = medium
+**Precedence:** in a product with a design system, load this instead of `frontend-design` for any decision the kit defines. Native mobile UI stays with `accessibility`.
+
+---
+
 ### performance-profiling
 **Description:** Hot path review — zero-alloc validation, lock-free pattern audit, cache layout, and benchmark regression gates. Only applies to services that have adopted the Performance Engineering Standard via ADR.
 **Load when:** PR touches hot path code, benchmarks, lock-free data structures, memory pools, serialization on critical paths, or performance-sensitive services.
@@ -431,6 +442,8 @@ version: "1.5"
 | PR adds new business logic | test-coverage | 1 |
 | PR adds logs / metrics / new ops | observability-compliance | 1 |
 | PR adds Flutter / RN UI component | accessibility | 1 |
+| PR adds or changes web UI (page, component, form, dialog) | ui-engineering | 1 |
+| UI review, UI gates or page contract authoring | ui-engineering | 2 |
 | PR touches hot path / benchmark (perf service) | performance-profiling | 1 |
 | Performance regression investigation | performance-profiling | 2 |
 | Preparing release / CHANGELOG | release-control | 1 |

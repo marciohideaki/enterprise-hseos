@@ -23,7 +23,9 @@
   "cost_basis": "estimated-with-cache-discount",
   "cap_reached": false,
   "stop_reason": null,
-  "responding_models": ["gpt-4o-2024-08-06"],
+  "responding_models": [
+    "gpt-4o-2024-08-06"
+  ],
   "measure": {
     "reason": "ok",
     "applied": 1,
@@ -39,8 +41,8 @@
     "memory_sources": []
   },
   "tool_outcomes": [
-    "-715c7ff0f79f\",\"result\":{\"path\":\"seed.js\",\"sha256\":\"bf08e4abe76007fa7e4d4fe65b09bc31fb696efc6f177dde3cf201c589c6df53\"},\"error\":null,\"evidence_refs\":[\"isolation://30d38a471e60d68bf1ce740df025a4589013eddf80a89a098b5e726d1ee02ced\"],\"warnings\":[],\"replayed\":false}",
-    "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://30d38a471e60d68bf1ce740df025a4589013eddf80a89a098b5e726d1ee02ced\"],\"warnings\":[],\"replayed\":false}"
+    "-4698e5dfe5bb\",\"result\":{\"path\":\"seed.js\",\"sha256\":\"bf08e4abe76007fa7e4d4fe65b09bc31fb696efc6f177dde3cf201c589c6df53\"},\"error\":null,\"evidence_refs\":[\"isolation://328599a5ce7b25089730c06381fd7509f8d0c1402c09f9706b2249531d405749\"],\"warnings\":[],\"replayed\":false}",
+    "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://328599a5ce7b25089730c06381fd7509f8d0c1402c09f9706b2249531d405749\"],\"warnings\":[],\"replayed\":false}"
   ],
   "drain": {
     "started": 2,
@@ -62,7 +64,9 @@
       },
       "fallback": false,
       "observed": {
-        "models": ["gpt-4o-2024-08-06"],
+        "models": [
+          "gpt-4o-2024-08-06"
+        ],
         "origin": "https://mock.invalid"
       },
       "requests_total": 5,
@@ -75,12 +79,19 @@
     "ok": true,
     "failures": []
   },
-  "state_sha256": "7612e829f49efd16f7c7db1162df1ae1bff6e0fe00fe1fcee7f166bcfd801cf4",
+  "state_sha256": "280b2ff936aabd02b743665f861aff65b2eb0d5740f0cc845e6c8b1cd10740c3",
   "protected": {
     "pass": false,
     "passed": 0,
     "total": 6,
-    "failed": ["client-1", "provider-12", "support-345", "driver-9999", "admin-primary", "admin-2"]
+    "failed": [
+      "client-1",
+      "provider-12",
+      "support-345",
+      "driver-9999",
+      "admin-primary",
+      "admin-2"
+    ]
   },
   "product_verifier_approved": false,
   "success": false

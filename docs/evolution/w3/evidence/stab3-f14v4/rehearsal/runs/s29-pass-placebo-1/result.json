@@ -23,7 +23,9 @@
   "cost_basis": "estimated-with-cache-discount",
   "cap_reached": false,
   "stop_reason": null,
-  "responding_models": ["gpt-4o-2024-08-06"],
+  "responding_models": [
+    "gpt-4o-2024-08-06"
+  ],
   "measure": {
     "reason": "ok",
     "applied": 1,
@@ -45,8 +47,8 @@
     ]
   },
   "tool_outcomes": [
-    "-59fcb93b1501\",\"result\":{\"path\":\"pass.js\",\"sha256\":\"7dfbcc8926099f5305ebe9567117e0a55d3514aebbcad0be88d4e39024dbbe0d\"},\"error\":null,\"evidence_refs\":[\"isolation://141ad930f9c8196c77a2f45b5ab6789ee15216f7b61ca695a1826c824757027e\"],\"warnings\":[],\"replayed\":false}",
-    "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://141ad930f9c8196c77a2f45b5ab6789ee15216f7b61ca695a1826c824757027e\"],\"warnings\":[],\"replayed\":false}"
+    "-46d1946057fd\",\"result\":{\"path\":\"pass.js\",\"sha256\":\"7dfbcc8926099f5305ebe9567117e0a55d3514aebbcad0be88d4e39024dbbe0d\"},\"error\":null,\"evidence_refs\":[\"isolation://c369a2835e5b8f0cbbb7135b599b51c0301a8c945a975f26ff798c9a635f76c8\"],\"warnings\":[],\"replayed\":false}",
+    "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://c369a2835e5b8f0cbbb7135b599b51c0301a8c945a975f26ff798c9a635f76c8\"],\"warnings\":[],\"replayed\":false}"
   ],
   "drain": {
     "started": 2,
@@ -68,7 +70,9 @@
       },
       "fallback": false,
       "observed": {
-        "models": ["gpt-4o-2024-08-06"],
+        "models": [
+          "gpt-4o-2024-08-06"
+        ],
         "origin": "https://mock.invalid"
       },
       "requests_total": 5,
@@ -81,7 +85,7 @@
     "ok": true,
     "failures": []
   },
-  "state_sha256": "71c51b37e57e8a8fb85926f655a73a69a3bb47c9bfe892045a0a06b1c624e78a",
+  "state_sha256": "b5dd803016df385d4108ed9d2f0854764c91c7062f95ade4b784f867e01aa464",
   "protected": {
     "pass": false,
     "passed": 0,

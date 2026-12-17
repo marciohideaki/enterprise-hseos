@@ -36,6 +36,12 @@ agent-skills/
 ├── naming-conventions/
 ├── observability-compliance/
 ├── performance-profiling/          Only active if PE Standard ADR approved
+├── ui-engineering/                 Web UI standards, contracts and CI gate templates (kit-agnostic)
+│   ├── SKILL-QUICK.md
+│   ├── SKILL.md
+│   ├── README.md                   Adoption guide per product
+│   ├── contracts/                  heuristics.yaml, accessibility.yaml, page.schema.json
+│   └── gates/                      eslint-ds, axe, ui-states, mobile-overflow, CI templates
 ├── pr-review/
 ├── release-control/
 ├── sanitize-comments/              Removes FR/NFR/story refs from code comments

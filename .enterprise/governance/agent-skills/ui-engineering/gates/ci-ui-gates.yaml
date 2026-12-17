@@ -1,0 +1,66 @@
+# Template: UI gates workflow. Copy to .github/workflows/ci-ui-gates.yml in the product (rename as the host expects).
+# Kit-agnostic: the product sets its commands below. Jobs are independent so impact selection can skip them
+# (deterministic-first: build only what changed or is impacted; a change to shared UI/kit files runs all).
+name: ui-gates
+
+on:
+  pull_request:
+    paths:
+      - "apps/**"
+      - "packages/ui/**"
+      - "design/**"
+      - "**/*.page.json"
+      - ".github/workflows/ci-ui-gates.yml"
+  push:
+    branches: [main, master, develop]
+
+concurrency:
+  group: ui-gates-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  lint-ds:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # The product lint config extends createDsConfig from eslint-ds.config.mjs: color literals, inline style, vendor imports.
+      - run: npx eslint . --max-warnings=0
+
+  page-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Validate every page contract against the schema (JSON Schema 2020-12).
+      - run: npx ajv-cli validate --spec=draft2020 -s design/page.schema.json -d "**/*.page.json"
+
+  e2e-a11y-states:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      # axe.spec (serious/critical = fail), ui-states.spec, mobile-overflow.spec. One worker: shared runner.
+      - run: npx playwright test e2e/axe.spec.ts e2e/ui-states.spec.ts e2e/mobile-overflow.spec.ts --workers=1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ui-gates-report
+          path: playwright-report/
+          retention-days: 14

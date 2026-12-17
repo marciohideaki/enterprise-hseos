@@ -1,0 +1,440 @@
+# WCAG 2.2 Level A + AA success criteria relevant to web apps, mapped to automation.
+# validation:
+#   automated  axe rules can fail the build for the criterion (still not proof of full conformance)
+#   hybrid     axe and/or Playwright cover a necessary part; a manual check closes the rest
+#   manual     no reliable automation; checklist evidence is required
+# axe_rules lists axe-core rule ids to enable/inspect (tags: wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22aa).
+# Automated scanners cover only part of WCAG: zero axe violations does not prove conformance (DS059).
+# 4.1.1 Parsing is obsolete and removed in WCAG 2.2, so it is intentionally absent.
+# Structural validation: test/test-ui-engineering-contracts.js
+version: "1.0.0"
+standard: "WCAG 2.2"
+levels: [A, AA]
+axe:
+  package: "@axe-core/playwright"
+  tags: [wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22aa]
+  fail_on_impact: [serious, critical]
+environment_notes:
+  - "jsdom cannot compute layout or color: the axe rule color-contrast is not reliable (usually incomplete or disabled) under vitest/jest + jsdom. The contrast gate must run in Playwright against a real browser."
+  - "Run axe once per declared page state (loading, empty, error, partial, success, open overlays), not only on the initial render."
+  - "Rules marked experimental or best-practice in axe (focus-order-semantics, heading-order, region, tabindex) are advisory; enable them explicitly in the product config when promoting to a gate."
+criteria:
+  - id: A11Y-1-1-1
+    criterion: "1.1.1"
+    title: "Non-text content"
+    level: A
+    validation: hybrid
+    axe_rules: [image-alt, input-image-alt, role-img-alt, svg-img-alt, object-alt]
+    manual_check: "Alt text is meaningful; decorative images are hidden from assistive tech; icon-only controls have a name."
+  - id: A11Y-1-2-1
+    criterion: "1.2.1"
+    title: "Audio-only and video-only (prerecorded)"
+    level: A
+    validation: manual
+    axe_rules: []
+    manual_check: "Alternative provided for prerecorded audio-only and video-only content."
+  - id: A11Y-1-2-2
+    criterion: "1.2.2"
+    title: "Captions (prerecorded)"
+    level: A
+    validation: hybrid
+    axe_rules: [video-caption]
+    manual_check: "Captions are accurate and synchronized."
+  - id: A11Y-1-2-3
+    criterion: "1.2.3"
+    title: "Audio description or media alternative (prerecorded)"
+    level: A
+    validation: manual
+    axe_rules: []
+    manual_check: "Audio description or full text alternative exists."
+  - id: A11Y-1-2-4
+    criterion: "1.2.4"
+    title: "Captions (live)"
+    level: AA
+    validation: manual
+    axe_rules: []
+    manual_check: "Live captions are available for live synchronized media."
+  - id: A11Y-1-2-5
+    criterion: "1.2.5"
+    title: "Audio description (prerecorded)"
+    level: AA
+    validation: manual
+    axe_rules: []
+    manual_check: "Audio description is provided for prerecorded video."
+  - id: A11Y-1-3-1
+    criterion: "1.3.1"
+    title: "Info and relationships"
+    level: A
+    validation: hybrid
+    axe_rules:
+      [
+        aria-required-children,
+        aria-required-parent,
+        definition-list,
+        dlitem,
+        list,
+        listitem,
+        th-has-data-cells,
+        td-headers-attr,
+        scope-attr-valid,
+        label,
+        empty-table-header,
+      ]
+    manual_check: "Headings, lists, tables and form groups convey structure semantically; visual structure matches DOM structure."
+  - id: A11Y-1-3-2
+    criterion: "1.3.2"
+    title: "Meaningful sequence"
+    level: A
+    validation: manual
+    axe_rules: []
+    manual_check: "Reading order in the DOM matches the visual order."
+  - id: A11Y-1-3-3
+    criterion: "1.3.3"
+    title: "Sensory characteristics"
+    level: A
+    validation: manual
+    axe_rules: []
+    manual_check: "Instructions do not rely only on shape, color, size or position."
+  - id: A11Y-1-3-4
+    criterion: "1.3.4"
+    title: "Orientation"
+    level: AA
+    validation: hybrid
+    axe_rules: [css-orientation-lock]
+    manual_check: "Content is not restricted to one orientation unless essential."
+  - id: A11Y-1-3-5
+    criterion: "1.3.5"
+    title: "Identify input purpose"
+    level: AA
+    validation: hybrid
+    axe_rules: [autocomplete-valid]
+    manual_check: "Personal-data fields use the correct autocomplete token."
+  - id: A11Y-1-4-1
+    criterion: "1.4.1"
+    title: "Use of color"
+    level: A
+    validation: hybrid
+    axe_rules: [link-in-text-block]
+    manual_check: "Color is never the only cue (status, errors, required, charts)."
+  - id: A11Y-1-4-2
+    criterion: "1.4.2"
+    title: "Audio control"
+    level: A
+    validation: manual
+    axe_rules: []
+    manual_check: "Audio playing more than 3 seconds can be paused or controlled."
+  - id: A11Y-1-4-3
+    criterion: "1.4.3"
+    title: "Contrast (minimum)"
+    level: AA
+    validation: automated
+    axe_rules: [color-contrast]
+    manual_check: "Run in a real browser. jsdom cannot compute color-contrast: a vitest/jsdom axe run does not count for this criterion. Text over images and gradients needs a manual check."
+  - id: A11Y-1-4-4
+    criterion: "1.4.4"
+    title: "Resize text"
+    level: AA
+    validation: hybrid
+    axe_rules: [meta-viewport]
+    manual_check: "At 200% text zoom nothing is lost or overlapped."
+  - id: A11Y-1-4-5
+    criterion: "1.4.5"
+    title: "Images of text"
+    level: AA
+    validation: manual
+    axe_rules: []
+    manual_check: "Real text is used instead of images of text."
+  - id: A11Y-1-4-10
+    criterion: "1.4.10"
+    title: "Reflow"
+    level: AA
+    validation: hybrid
+    axe_rules: []
+    manual_check: "Playwright at 320 CSS px: no horizontal scroll outside data-table containers (template mobile-overflow spec); review for content loss."
+  - id: A11Y-1-4-11
+    criterion: "1.4.11"
+    title: "Non-text contrast"
+    level: AA
+    validation: manual
+    axe_rules: []
+    manual_check: "Borders of inputs, icons and chart marks reach 3:1; axe does not check this."
+  - id: A11Y-1-4-12
+    criterion: "1.4.12"
+    title: "Text spacing"
+    level: AA
+    validation: hybrid
+    axe_rules: [avoid-inline-spacing]
+    manual_check: "With increased text spacing no content is clipped or overlapped."
+  - id: A11Y-1-4-13
+    criterion: "1.4.13"
+    title: "Content on hover or focus"
+    level: AA
+    validation: manual
+    axe_rules: []
+    manual_check: "Tooltips and popovers are dismissible, hoverable and persistent."
+  - id: A11Y-2-1-1
+    criterion: "2.1.1"
+    title: "Keyboard"
+    level: A
+    validation: hybrid
+    axe_rules: [scrollable-region-focusable, nested-interactive]
+    manual_check: "Every function is operable by keyboard (Playwright keyboard walk plus manual)."
+  - id: A11Y-2-1-2
+    criterion: "2.1.2"
+    title: "No keyboard trap"
+    level: A
+    validation: hybrid
+    axe_rules: []
+    manual_check: "Playwright Tab/Shift+Tab walk reaches the end without a trap; modals release focus on close."
+  - id: A11Y-2-1-4
+    criterion: "2.1.4"
+    title: "Character key shortcuts"
+    level: A
+    validation: manual
+    axe_rules: []
+    manual_check: "Single-key shortcuts can be turned off, remapped or are active only on focus."
+  - id: A11Y-2-2-1
+    criterion: "2.2.1"
+    title: "Timing adjustable"
+    level: A
+    validation: manual
+    axe_rules: []
+    manual_check: "Time limits (session, quote validity) can be extended or are essential and explained."
+  - id: A11Y-2-2-2
+    criterion: "2.2.2"
+    title: "Pause, stop, hide"
+    level: A
+    validation: hybrid
+    axe_rules: [blink, marquee]
+    manual_check: "Moving or auto-updating content can be paused."
+  - id: A11Y-2-3-1
+    criterion: "2.3.1"
+    title: "Three flashes or below threshold"
+    level: A
+    validation: manual
+    axe_rules: []
+    manual_check: "No content flashes more than three times per second."
+  - id: A11Y-2-4-1
+    criterion: "2.4.1"
+    title: "Bypass blocks"
+    level: A
+    validation: hybrid
+    axe_rules: [bypass, region]
+    manual_check: "Skip link or landmarks allow bypassing repeated blocks."
+  - id: A11Y-2-4-2
+    criterion: "2.4.2"
+    title: "Page titled"
+    level: A
+    validation: automated
+    axe_rules: [document-title]
+    manual_check: "Titles describe the page and change per route."
+  - id: A11Y-2-4-3
+    criterion: "2.4.3"
+    title: "Focus order"
+    level: A
+    validation: hybrid
+    axe_rules: [tabindex, focus-order-semantics]
+    manual_check: "Focus order follows meaning; after a step change focus moves to the heading."
+  - id: A11Y-2-4-4
+    criterion: "2.4.4"
+    title: "Link purpose (in context)"
+    level: A
+    validation: hybrid
+    axe_rules: [link-name]
+    manual_check: "Link text is understandable from context."
+  - id: A11Y-2-4-5
+    criterion: "2.4.5"
+    title: "Multiple ways"
+    level: AA
+    validation: manual
+    axe_rules: []
+    manual_check: "More than one way to find a page (navigation, search, sitemap) unless it is a step in a process."
+  - id: A11Y-2-4-6
+    criterion: "2.4.6"
+    title: "Headings and labels"
+    level: AA
+    validation: hybrid
+    axe_rules: [empty-heading, heading-order, label]
+    manual_check: "Headings and labels describe topic or purpose."
+  - id: A11Y-2-4-7
+    criterion: "2.4.7"
+    title: "Focus visible"
+    level: AA
+    validation: hybrid
+    axe_rules: []
+    manual_check: "Playwright asserts a visible focus indicator on each tab stop (also in error and pending states); review the indicator quality."
+  - id: A11Y-2-4-11
+    criterion: "2.4.11"
+    title: "Focus not obscured (minimum)"
+    level: AA
+    validation: hybrid
+    axe_rules: []
+    manual_check: "WCAG 2.2: sticky headers and bars must not fully hide the focused control. Playwright: scroll focus into view and compare boxes; review."
+  - id: A11Y-2-5-1
+    criterion: "2.5.1"
+    title: "Pointer gestures"
+    level: A
+    validation: manual
+    axe_rules: []
+    manual_check: "Multipoint or path gestures have a single-pointer alternative."
+  - id: A11Y-2-5-2
+    criterion: "2.5.2"
+    title: "Pointer cancellation"
+    level: A
+    validation: manual
+    axe_rules: []
+    manual_check: "Actions fire on up-event or can be aborted."
+  - id: A11Y-2-5-3
+    criterion: "2.5.3"
+    title: "Label in name"
+    level: A
+    validation: hybrid
+    axe_rules: [label-content-name-mismatch]
+    manual_check: "Accessible name contains the visible label text."
+  - id: A11Y-2-5-4
+    criterion: "2.5.4"
+    title: "Motion actuation"
+    level: A
+    validation: manual
+    axe_rules: []
+    manual_check: "Motion-triggered functions have a UI alternative and can be disabled."
+  - id: A11Y-2-5-7
+    criterion: "2.5.7"
+    title: "Dragging movements"
+    level: AA
+    validation: manual
+    axe_rules: []
+    manual_check: "WCAG 2.2: drag operations have a single-pointer alternative (buttons, menus)."
+  - id: A11Y-2-5-8
+    criterion: "2.5.8"
+    title: "Target size (minimum)"
+    level: AA
+    validation: hybrid
+    axe_rules: [target-size]
+    manual_check: "WCAG 2.2: 24x24 CSS px minimum; the internal goal for primary touch actions is 44x44 (Playwright target-size check)."
+  - id: A11Y-3-1-1
+    criterion: "3.1.1"
+    title: "Language of page"
+    level: A
+    validation: automated
+    axe_rules: [html-has-lang, html-lang-valid]
+    manual_check: "Page language matches the active locale."
+  - id: A11Y-3-1-2
+    criterion: "3.1.2"
+    title: "Language of parts"
+    level: AA
+    validation: hybrid
+    axe_rules: [valid-lang]
+    manual_check: "Foreign-language passages have a lang attribute."
+  - id: A11Y-3-2-1
+    criterion: "3.2.1"
+    title: "On focus"
+    level: A
+    validation: manual
+    axe_rules: []
+    manual_check: "Focus does not trigger a change of context."
+  - id: A11Y-3-2-2
+    criterion: "3.2.2"
+    title: "On input"
+    level: A
+    validation: manual
+    axe_rules: []
+    manual_check: "Changing a value does not change context without prior notice."
+  - id: A11Y-3-2-3
+    criterion: "3.2.3"
+    title: "Consistent navigation"
+    level: AA
+    validation: manual
+    axe_rules: []
+    manual_check: "Repeated navigation keeps the same relative order."
+  - id: A11Y-3-2-4
+    criterion: "3.2.4"
+    title: "Consistent identification"
+    level: AA
+    validation: manual
+    axe_rules: []
+    manual_check: "Same function, same name and icon across pages."
+  - id: A11Y-3-2-6
+    criterion: "3.2.6"
+    title: "Consistent help"
+    level: A
+    validation: manual
+    axe_rules: []
+    manual_check: "WCAG 2.2: help entry point stays in the same relative place across pages."
+  - id: A11Y-3-3-1
+    criterion: "3.3.1"
+    title: "Error identification"
+    level: A
+    validation: hybrid
+    axe_rules: [aria-valid-attr-value]
+    manual_check: "Errors are identified in text and associated with the field (aria-describedby/aria-errormessage); Playwright form-invalid check."
+  - id: A11Y-3-3-2
+    criterion: "3.3.2"
+    title: "Labels or instructions"
+    level: A
+    validation: hybrid
+    axe_rules: [label, select-name, aria-input-field-name]
+    manual_check: "Every input has a visible label or instruction."
+  - id: A11Y-3-3-3
+    criterion: "3.3.3"
+    title: "Error suggestion"
+    level: AA
+    validation: manual
+    axe_rules: []
+    manual_check: "Known correction suggestions are presented."
+  - id: A11Y-3-3-4
+    criterion: "3.3.4"
+    title: "Error prevention (legal, financial, data)"
+    level: AA
+    validation: manual
+    axe_rules: []
+    manual_check: "Reversible, checked or confirmed; proportional to risk (DS007), see the page contract confirmation type."
+  - id: A11Y-3-3-7
+    criterion: "3.3.7"
+    title: "Redundant entry"
+    level: A
+    validation: manual
+    axe_rules: []
+    manual_check: "WCAG 2.2: information already supplied in the same process is not requested again unless exempt."
+  - id: A11Y-3-3-8
+    criterion: "3.3.8"
+    title: "Accessible authentication (minimum)"
+    level: AA
+    validation: manual
+    axe_rules: []
+    manual_check: "WCAG 2.2: no cognitive test without alternative; paste and password managers are allowed."
+  - id: A11Y-4-1-2
+    criterion: "4.1.2"
+    title: "Name, role, value"
+    level: A
+    validation: hybrid
+    axe_rules:
+      [
+        aria-allowed-attr,
+        aria-command-name,
+        aria-dialog-name,
+        aria-hidden-focus,
+        aria-input-field-name,
+        aria-meter-name,
+        aria-progressbar-name,
+        aria-required-attr,
+        aria-roles,
+        aria-toggle-field-name,
+        aria-tooltip-name,
+        aria-treeitem-name,
+        aria-valid-attr,
+        aria-valid-attr-value,
+        button-name,
+        frame-title,
+        input-button-name,
+        link-name,
+        select-name,
+      ]
+    manual_check: "Custom widgets follow the APG keyboard model for the implemented role (native HTML preferred)."
+  - id: A11Y-4-1-3
+    criterion: "4.1.3"
+    title: "Status messages"
+    level: AA
+    validation: hybrid
+    axe_rules: [aria-live-region-misuse]
+    manual_check: "Playwright asserts that status and error messages sit in a role=status/alert live region; review that announcements are not noisy (no per-token or per-second announcements)."
