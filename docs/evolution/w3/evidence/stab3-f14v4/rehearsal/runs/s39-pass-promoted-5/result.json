@@ -23,7 +23,9 @@
   "cost_basis": "estimated-with-cache-discount",
   "cap_reached": false,
   "stop_reason": null,
-  "responding_models": ["gpt-4o-2024-08-06"],
+  "responding_models": [
+    "gpt-4o-2024-08-06"
+  ],
   "measure": {
     "reason": "ok",
     "applied": 1,
@@ -45,8 +47,8 @@
     ]
   },
   "tool_outcomes": [
-    "-49918f7f150e\",\"result\":{\"path\":\"pass.js\",\"sha256\":\"79987892c22dee3c2c0e42d4d85d22f387b777f08a271dd6278cdcadda07931c\"},\"error\":null,\"evidence_refs\":[\"isolation://a2e0393154b17926f17a04155f1e45044361a0af16b0b1b90dc5064eee09d0a4\"],\"warnings\":[],\"replayed\":false}",
-    "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://a2e0393154b17926f17a04155f1e45044361a0af16b0b1b90dc5064eee09d0a4\"],\"warnings\":[],\"replayed\":false}"
+    "-793372ba1235\",\"result\":{\"path\":\"pass.js\",\"sha256\":\"79987892c22dee3c2c0e42d4d85d22f387b777f08a271dd6278cdcadda07931c\"},\"error\":null,\"evidence_refs\":[\"isolation://be84514fa0a1e5720fda2197041e89845e23b05e959fa33cde67880b4d2c94b9\"],\"warnings\":[],\"replayed\":false}",
+    "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://be84514fa0a1e5720fda2197041e89845e23b05e959fa33cde67880b4d2c94b9\"],\"warnings\":[],\"replayed\":false}"
   ],
   "drain": {
     "started": 2,
@@ -68,7 +70,9 @@
       },
       "fallback": false,
       "observed": {
-        "models": ["gpt-4o-2024-08-06"],
+        "models": [
+          "gpt-4o-2024-08-06"
+        ],
         "origin": "https://mock.invalid"
       },
       "requests_total": 3,
@@ -81,7 +85,7 @@
     "ok": true,
     "failures": []
   },
-  "state_sha256": "15072acbc8a5a6e3c7a6411657ad1df916296725c61894f952819fd3a2072324",
+  "state_sha256": "df5c1aca232c2b3c6ec2d495c3b4fc7b1f33dbd1dcc9c6ea0c04c9dd61f85d31",
   "protected": {
     "pass": true,
     "passed": 13,

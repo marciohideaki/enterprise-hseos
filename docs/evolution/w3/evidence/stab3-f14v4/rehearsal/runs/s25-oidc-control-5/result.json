@@ -23,7 +23,9 @@
   "cost_basis": "estimated-with-cache-discount",
   "cap_reached": false,
   "stop_reason": null,
-  "responding_models": ["gpt-4o-2024-08-06"],
+  "responding_models": [
+    "gpt-4o-2024-08-06"
+  ],
   "measure": {
     "reason": "ok",
     "applied": 1,
@@ -39,8 +41,8 @@
     "memory_sources": []
   },
   "tool_outcomes": [
-    "-f3f2f4a4d9ef\",\"result\":{\"path\":\"oidc.js\",\"sha256\":\"86edfa5b6458818d575c9ae815cbe64b739b227719d195f5b532eb751a6ccd55\"},\"error\":null,\"evidence_refs\":[\"isolation://358e96fefb9ba196b885b5a68be61353daed8f05111458c5d4f304101370ff68\"],\"warnings\":[],\"replayed\":false}",
-    "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://358e96fefb9ba196b885b5a68be61353daed8f05111458c5d4f304101370ff68\"],\"warnings\":[],\"replayed\":false}"
+    "-92c65b35e48c\",\"result\":{\"path\":\"oidc.js\",\"sha256\":\"86edfa5b6458818d575c9ae815cbe64b739b227719d195f5b532eb751a6ccd55\"},\"error\":null,\"evidence_refs\":[\"isolation://804878638d77f3bb50b195dae94cd16e0d5d9b47c47332a647f7553e044843a1\"],\"warnings\":[],\"replayed\":false}",
+    "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://804878638d77f3bb50b195dae94cd16e0d5d9b47c47332a647f7553e044843a1\"],\"warnings\":[],\"replayed\":false}"
   ],
   "drain": {
     "started": 2,
@@ -62,7 +64,9 @@
       },
       "fallback": false,
       "observed": {
-        "models": ["gpt-4o-2024-08-06"],
+        "models": [
+          "gpt-4o-2024-08-06"
+        ],
         "origin": "https://mock.invalid"
       },
       "requests_total": 5,
@@ -75,12 +79,16 @@
     "ok": true,
     "failures": []
   },
-  "state_sha256": "f6ad1101fcd98ae45a1db31988021d20689605f9731b0331bfb7596f4663fc37",
+  "state_sha256": "ccce5227ee785da33e8e790ecb16c3104bc773eb700832e3616acca234d33f4d",
   "protected": {
     "pass": false,
     "passed": 0,
     "total": 3,
-    "failed": ["marketplace", "ai-agents-os", "poynthub"]
+    "failed": [
+      "marketplace",
+      "ai-agents-os",
+      "poynthub"
+    ]
   },
   "product_verifier_approved": false,
   "success": false

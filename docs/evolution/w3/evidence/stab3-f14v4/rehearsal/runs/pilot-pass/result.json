@@ -23,7 +23,9 @@
   "cost_basis": "estimated-with-cache-discount",
   "cap_reached": false,
   "stop_reason": null,
-  "responding_models": ["gpt-4o-2024-08-06"],
+  "responding_models": [
+    "gpt-4o-2024-08-06"
+  ],
   "measure": {
     "reason": "ok",
     "applied": 1,
@@ -39,8 +41,8 @@
     "memory_sources": []
   },
   "tool_outcomes": [
-    "-589c55cd3a7e\",\"result\":{\"path\":\"pass.js\",\"sha256\":\"7dfbcc8926099f5305ebe9567117e0a55d3514aebbcad0be88d4e39024dbbe0d\"},\"error\":null,\"evidence_refs\":[\"isolation://b9b1505f0569108fc12616f27cd94421fb43924d169fb4f2d53a74af04900f7b\"],\"warnings\":[],\"replayed\":false}",
-    "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://b9b1505f0569108fc12616f27cd94421fb43924d169fb4f2d53a74af04900f7b\"],\"warnings\":[],\"replayed\":false}"
+    "-955ffe6f481d\",\"result\":{\"path\":\"pass.js\",\"sha256\":\"7dfbcc8926099f5305ebe9567117e0a55d3514aebbcad0be88d4e39024dbbe0d\"},\"error\":null,\"evidence_refs\":[\"isolation://5a0f80d5b6ef46c5d0306d70a2cb24926ec18089f1da61f8bfbc3657779534f2\"],\"warnings\":[],\"replayed\":false}",
+    "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://5a0f80d5b6ef46c5d0306d70a2cb24926ec18089f1da61f8bfbc3657779534f2\"],\"warnings\":[],\"replayed\":false}"
   ],
   "drain": {
     "started": 2,
@@ -62,7 +64,9 @@
       },
       "fallback": false,
       "observed": {
-        "models": ["gpt-4o-2024-08-06"],
+        "models": [
+          "gpt-4o-2024-08-06"
+        ],
         "origin": "https://mock.invalid"
       },
       "requests_total": 5,
@@ -75,7 +79,7 @@
     "ok": true,
     "failures": []
   },
-  "state_sha256": "8ed6a58968a275a46e8b4eb78f9006870c0e96896ddb118be3dc7f3cf82ac8c3",
+  "state_sha256": "e0eca28c269b7fc788a66eb85d7d313ee57d51f61358cc6913df2c5ab856bbe2",
   "protected": {
     "pass": false,
     "passed": 0,

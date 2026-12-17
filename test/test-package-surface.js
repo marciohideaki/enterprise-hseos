@@ -145,14 +145,17 @@ test('published package exposes runtime and governance assets only', () => {
   // 2026-10-12 (G3) for the W5 liveness and coordination contracts.
   // The owner approved moving 2 entries from src (250 to 248) to .agents (205 to 207) on 2026-11-06 for the
   // legacy-code-review skill mirror. The ceiling did not change.
+  // ui-engineering skill (2026-12): the package ships only the skill and its compiled mirror (+2 .enterprise, +2 .agents). Its contracts, gate
+  // templates and adoption guide stay in Git (excluded by `files`). The 4 entries are reallocated inside the unchanged ceiling: src 248 to 246
+  // and scripts 21 to 19, both already below their budgets (245 and 19 measured). Owner confirmation of this reallocation is requested in the PR.
   const areaBudgets = {
-    '.enterprise': 472,
+    '.enterprise': 474,
     tools: 393,
-    src: 248,
-    '.agents': 207,
+    src: 246,
+    '.agents': 209,
     packages: 137,
     '.hseos': 64,
-    scripts: 21,
+    scripts: 19,
     docs: 7,
     '(root)': 7,
   };

@@ -112,6 +112,8 @@ Enforcement: items 2-7 are deterministic gates (`gates/ci-ui-gates.yaml`). Items
 
 Structural validation of the contracts: `npm run test:ui-engineering` (ids unique, enums, schema validity).
 
+Packaging: the npm package of HSEOS ships only this skill (`SKILL.md`, `SKILL-QUICK.md` and the compiled mirror) because the package entry budgets are fixed (`test/test-package-surface.js`). `contracts/`, `gates/` and `README.md` stay in the Git repository at the same path; products copy them from there, pinned to a release tag.
+
 ## 6. Adoption per product
 
 1. Declare in the product `AGENTS.md`: kit (package and version), UI profile, path of the page contracts, exceptions with expiry.

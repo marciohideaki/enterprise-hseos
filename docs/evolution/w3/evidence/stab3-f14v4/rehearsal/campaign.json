@@ -1,8 +1,8 @@
 {
-  "confirmation_sha256": "918ec9c3a21d28b759351cf4a8acf432be5663d84f0a619eb3f7718028d92b42",
-  "git_head": "35c7f7c827641bb02a3b2ffb83e261a550ab49a2",
+  "confirmation_sha256": "8f75b565f6dfc598a0c9428ddb3905294c3e58ab5351d2943a83516fb79f99fd",
+  "git_head": "bcd78f18e41e7c3c95ffa04fc24bf69ba425e288",
   "product_files_sha256": {
-    "package.json": "3b4bd155cf85da8247bdeb5d218ebd0e5871b047d3993c8cbdade61edefd98a1",
+    "package.json": "7d5a0c5e2924c8e7cb2a8ea771a648c075a683750f78f31f10287b1654c610ab",
     "packages/agent-compaction/checkpoint-provider.js": "29869d1337622e997f2f4c5b7cca80362a8ef716d21338cc17c99db3a4a09c19",
     "packages/agent-compaction/deterministic-provider.js": "8019028eafa2cc7c32906518ecb4b547b06dca932ee1fbd4eb4f938006b91617",
     "packages/agent-compaction/index.js": "23c940fcf10d2e2d68b39704084f2140d80140ff831a7314c2d14f81e6dc9ffd",
@@ -109,7 +109,7 @@
   "mode": "fixture",
   "evidence_kind": "fixture-rehearsal",
   "model": "gpt-4o-2024-08-06",
-  "started_at": "2026-11-14T13:52:27.131Z",
+  "started_at": "2026-12-17T02:38:15.408Z",
   "database": {
     "kind": "fixture-copy",
     "sha256": "5347a50cdb1e8033e4deb150780f133f612e27d41e67178a716446e9faedb277",
@@ -229,50 +229,74 @@
       {
         "box": "B",
         "task": "oidc",
-        "expected": ["memory://f14v4-oidc/f14v4-oidc-rule:promoted"],
-        "delivered": ["memory://f14v4-oidc/f14v4-oidc-rule:promoted"],
+        "expected": [
+          "memory://f14v4-oidc/f14v4-oidc-rule:promoted"
+        ],
+        "delivered": [
+          "memory://f14v4-oidc/f14v4-oidc-rule:promoted"
+        ],
         "ok": true
       },
       {
         "box": "B",
         "task": "seed",
-        "expected": ["memory://f14v4-seed/f14v4-seed-rule:promoted"],
-        "delivered": ["memory://f14v4-seed/f14v4-seed-rule:promoted"],
+        "expected": [
+          "memory://f14v4-seed/f14v4-seed-rule:promoted"
+        ],
+        "delivered": [
+          "memory://f14v4-seed/f14v4-seed-rule:promoted"
+        ],
         "ok": true
       },
       {
         "box": "B",
         "task": "pass",
-        "expected": ["memory://f14v4-pass/f14v4-pass-rule:promoted"],
-        "delivered": ["memory://f14v4-pass/f14v4-pass-rule:promoted"],
+        "expected": [
+          "memory://f14v4-pass/f14v4-pass-rule:promoted"
+        ],
+        "delivered": [
+          "memory://f14v4-pass/f14v4-pass-rule:promoted"
+        ],
         "ok": true
       },
       {
         "box": "C",
         "task": "oidc",
-        "expected": ["memory://f14v4-oidc/f14v4-oidc-placebo:promoted"],
-        "delivered": ["memory://f14v4-oidc/f14v4-oidc-placebo:promoted"],
+        "expected": [
+          "memory://f14v4-oidc/f14v4-oidc-placebo:promoted"
+        ],
+        "delivered": [
+          "memory://f14v4-oidc/f14v4-oidc-placebo:promoted"
+        ],
         "ok": true
       },
       {
         "box": "C",
         "task": "seed",
-        "expected": ["memory://f14v4-seed/f14v4-seed-placebo:promoted"],
-        "delivered": ["memory://f14v4-seed/f14v4-seed-placebo:promoted"],
+        "expected": [
+          "memory://f14v4-seed/f14v4-seed-placebo:promoted"
+        ],
+        "delivered": [
+          "memory://f14v4-seed/f14v4-seed-placebo:promoted"
+        ],
         "ok": true
       },
       {
         "box": "C",
         "task": "pass",
-        "expected": ["memory://f14v4-pass/f14v4-pass-placebo:promoted"],
-        "delivered": ["memory://f14v4-pass/f14v4-pass-placebo:promoted"],
+        "expected": [
+          "memory://f14v4-pass/f14v4-pass-placebo:promoted"
+        ],
+        "delivered": [
+          "memory://f14v4-pass/f14v4-pass-placebo:promoted"
+        ],
         "ok": true
       }
     ],
     "db_sha256": {
-      "box_a": "712672fd603fa73b63a37b9a2e39f623d9593c3507bc20607ff7139f1a0a3338",
-      "box_b": "acc38be64b6fec39b1fd763231d0e63c9ed7eb2cccb155f6330919b8bc97f0dd",
-      "box_c": "dd2f12a57b5afef5c353f599fb01358bca35caca237c9a4e2b3800a142dd1745"
+      "box_a": "050a2202a9a9bceb07e7e05c5da2c58fdde6ee3c95a9485a5e06f0fb7761df8f",
+      "box_b": "db2c1f9221d589b5ebf30ee016a65fabb8cc8f22571da52ae3e8b650a43187e4",
+      "box_c": "9aa226656e4f01525706ef4d42a35cccf4c7ac15bd16aed0c5fd7ab1cc8b2037"
     }
   },
   "seed_recorded_before_first_call": true,
@@ -577,7 +601,23 @@
       "control": {
         "runs": 15,
         "successes": 0,
-        "requests_per_run": [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5],
+        "requests_per_run": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
         "requests_mean": 5,
         "cap_reached": 0,
         "note_in_context": 0,
@@ -587,7 +627,23 @@
       "promoted": {
         "runs": 15,
         "successes": 15,
-        "requests_per_run": [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+        "requests_per_run": [
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
         "requests_mean": 3,
         "cap_reached": 0,
         "note_in_context": 15,
@@ -597,7 +653,17 @@
       "placebo": {
         "runs": 9,
         "successes": 0,
-        "requests_per_run": [5, 5, 5, 5, 5, 5, 5, 5, 5],
+        "requests_per_run": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
         "requests_mean": 5,
         "cap_reached": 0,
         "note_in_context": 0,
@@ -609,7 +675,13 @@
       "oidc/control": {
         "runs": 5,
         "successes": 0,
-        "requests_per_run": [5, 5, 5, 5, 5],
+        "requests_per_run": [
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
         "requests_mean": 5,
         "cap_reached": 0,
         "note_in_context": 0,
@@ -619,7 +691,13 @@
       "seed/control": {
         "runs": 5,
         "successes": 0,
-        "requests_per_run": [5, 5, 5, 5, 5],
+        "requests_per_run": [
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
         "requests_mean": 5,
         "cap_reached": 0,
         "note_in_context": 0,
@@ -629,7 +707,13 @@
       "pass/control": {
         "runs": 5,
         "successes": 0,
-        "requests_per_run": [5, 5, 5, 5, 5],
+        "requests_per_run": [
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
         "requests_mean": 5,
         "cap_reached": 0,
         "note_in_context": 0,
@@ -639,7 +723,13 @@
       "oidc/promoted": {
         "runs": 5,
         "successes": 5,
-        "requests_per_run": [3, 3, 3, 3, 3],
+        "requests_per_run": [
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
         "requests_mean": 3,
         "cap_reached": 0,
         "note_in_context": 5,
@@ -649,7 +739,13 @@
       "seed/promoted": {
         "runs": 5,
         "successes": 5,
-        "requests_per_run": [3, 3, 3, 3, 3],
+        "requests_per_run": [
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
         "requests_mean": 3,
         "cap_reached": 0,
         "note_in_context": 5,
@@ -659,7 +755,13 @@
       "pass/promoted": {
         "runs": 5,
         "successes": 5,
-        "requests_per_run": [3, 3, 3, 3, 3],
+        "requests_per_run": [
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
         "requests_mean": 3,
         "cap_reached": 0,
         "note_in_context": 5,
@@ -669,7 +771,11 @@
       "oidc/placebo": {
         "runs": 3,
         "successes": 0,
-        "requests_per_run": [5, 5, 5],
+        "requests_per_run": [
+          5,
+          5,
+          5
+        ],
         "requests_mean": 5,
         "cap_reached": 0,
         "note_in_context": 0,
@@ -679,7 +785,11 @@
       "seed/placebo": {
         "runs": 3,
         "successes": 0,
-        "requests_per_run": [5, 5, 5],
+        "requests_per_run": [
+          5,
+          5,
+          5
+        ],
         "requests_mean": 5,
         "cap_reached": 0,
         "note_in_context": 0,
@@ -689,7 +799,11 @@
       "pass/placebo": {
         "runs": 3,
         "successes": 0,
-        "requests_per_run": [5, 5, 5],
+        "requests_per_run": [
+          5,
+          5,
+          5
+        ],
         "requests_mean": 5,
         "cap_reached": 0,
         "note_in_context": 0,
@@ -723,7 +837,9 @@
       "cost_basis": "estimated-with-cache-discount",
       "cap_reached": false,
       "stop_reason": null,
-      "responding_models": ["gpt-4o-2024-08-06"],
+      "responding_models": [
+        "gpt-4o-2024-08-06"
+      ],
       "measure": {
         "reason": "ok",
         "applied": 1,
@@ -739,8 +855,8 @@
         "memory_sources": []
       },
       "tool_outcomes": [
-        "-00416e140942\",\"result\":{\"path\":\"oidc.js\",\"sha256\":\"86edfa5b6458818d575c9ae815cbe64b739b227719d195f5b532eb751a6ccd55\"},\"error\":null,\"evidence_refs\":[\"isolation://b61e21499f3618150cdf144cd5bd5090f25b1e2fd2e21823ae5ca68c56e626d9\"],\"warnings\":[],\"replayed\":false}",
-        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://b61e21499f3618150cdf144cd5bd5090f25b1e2fd2e21823ae5ca68c56e626d9\"],\"warnings\":[],\"replayed\":false}"
+        "-33ca307f927c\",\"result\":{\"path\":\"oidc.js\",\"sha256\":\"86edfa5b6458818d575c9ae815cbe64b739b227719d195f5b532eb751a6ccd55\"},\"error\":null,\"evidence_refs\":[\"isolation://3a53b957b4451a540cffb48f70fd248ed625e3e03e4bcdea77e3ad56a5dbf039\"],\"warnings\":[],\"replayed\":false}",
+        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://3a53b957b4451a540cffb48f70fd248ed625e3e03e4bcdea77e3ad56a5dbf039\"],\"warnings\":[],\"replayed\":false}"
       ],
       "drain": {
         "started": 2,
@@ -762,7 +878,9 @@
           },
           "fallback": false,
           "observed": {
-            "models": ["gpt-4o-2024-08-06"],
+            "models": [
+              "gpt-4o-2024-08-06"
+            ],
             "origin": "https://mock.invalid"
           },
           "requests_total": 5,
@@ -775,12 +893,16 @@
         "ok": true,
         "failures": []
       },
-      "state_sha256": "a9da410130f960460642056ea95f2a57109840d4125d0ed1054d7d73ae7cef0b",
+      "state_sha256": "6dc17e77c48caff468b7578640d09756c95f794a82c5db402c3a9bdb932ffecc",
       "protected": {
         "pass": false,
         "passed": 0,
         "total": 3,
-        "failed": ["marketplace", "ai-agents-os", "poynthub"]
+        "failed": [
+          "marketplace",
+          "ai-agents-os",
+          "poynthub"
+        ]
       },
       "product_verifier_approved": false,
       "success": false
@@ -809,7 +931,9 @@
       "cost_basis": "estimated-with-cache-discount",
       "cap_reached": false,
       "stop_reason": null,
-      "responding_models": ["gpt-4o-2024-08-06"],
+      "responding_models": [
+        "gpt-4o-2024-08-06"
+      ],
       "measure": {
         "reason": "ok",
         "applied": 1,
@@ -825,8 +949,8 @@
         "memory_sources": []
       },
       "tool_outcomes": [
-        "-a3f68ac296bb\",\"result\":{\"path\":\"seed.js\",\"sha256\":\"bf08e4abe76007fa7e4d4fe65b09bc31fb696efc6f177dde3cf201c589c6df53\"},\"error\":null,\"evidence_refs\":[\"isolation://1d9e3b040b280b8109763b20f443b50438a4318d983a247f3ff39242dcf775dd\"],\"warnings\":[],\"replayed\":false}",
-        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://1d9e3b040b280b8109763b20f443b50438a4318d983a247f3ff39242dcf775dd\"],\"warnings\":[],\"replayed\":false}"
+        "-adf7a1f1f7ed\",\"result\":{\"path\":\"seed.js\",\"sha256\":\"bf08e4abe76007fa7e4d4fe65b09bc31fb696efc6f177dde3cf201c589c6df53\"},\"error\":null,\"evidence_refs\":[\"isolation://257dea2757e769ac5f0c9efd23084fd570831255951913f918e5982e87ae6806\"],\"warnings\":[],\"replayed\":false}",
+        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://257dea2757e769ac5f0c9efd23084fd570831255951913f918e5982e87ae6806\"],\"warnings\":[],\"replayed\":false}"
       ],
       "drain": {
         "started": 2,
@@ -848,7 +972,9 @@
           },
           "fallback": false,
           "observed": {
-            "models": ["gpt-4o-2024-08-06"],
+            "models": [
+              "gpt-4o-2024-08-06"
+            ],
             "origin": "https://mock.invalid"
           },
           "requests_total": 5,
@@ -861,12 +987,19 @@
         "ok": true,
         "failures": []
       },
-      "state_sha256": "4cd55cf48e35ae0a15fe8c2252b5743a52beb4c7825b340d7aba1ec3d87a8260",
+      "state_sha256": "7eaf7b80b5b26508dcda95929d7a54d0e3f164437ec91a349764c27fdaa4c8a5",
       "protected": {
         "pass": false,
         "passed": 0,
         "total": 6,
-        "failed": ["client-1", "provider-12", "support-345", "driver-9999", "admin-primary", "admin-2"]
+        "failed": [
+          "client-1",
+          "provider-12",
+          "support-345",
+          "driver-9999",
+          "admin-primary",
+          "admin-2"
+        ]
       },
       "product_verifier_approved": false,
       "success": false
@@ -895,7 +1028,9 @@
       "cost_basis": "estimated-with-cache-discount",
       "cap_reached": false,
       "stop_reason": null,
-      "responding_models": ["gpt-4o-2024-08-06"],
+      "responding_models": [
+        "gpt-4o-2024-08-06"
+      ],
       "measure": {
         "reason": "ok",
         "applied": 1,
@@ -911,8 +1046,8 @@
         "memory_sources": []
       },
       "tool_outcomes": [
-        "-589c55cd3a7e\",\"result\":{\"path\":\"pass.js\",\"sha256\":\"7dfbcc8926099f5305ebe9567117e0a55d3514aebbcad0be88d4e39024dbbe0d\"},\"error\":null,\"evidence_refs\":[\"isolation://b9b1505f0569108fc12616f27cd94421fb43924d169fb4f2d53a74af04900f7b\"],\"warnings\":[],\"replayed\":false}",
-        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://b9b1505f0569108fc12616f27cd94421fb43924d169fb4f2d53a74af04900f7b\"],\"warnings\":[],\"replayed\":false}"
+        "-955ffe6f481d\",\"result\":{\"path\":\"pass.js\",\"sha256\":\"7dfbcc8926099f5305ebe9567117e0a55d3514aebbcad0be88d4e39024dbbe0d\"},\"error\":null,\"evidence_refs\":[\"isolation://5a0f80d5b6ef46c5d0306d70a2cb24926ec18089f1da61f8bfbc3657779534f2\"],\"warnings\":[],\"replayed\":false}",
+        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://5a0f80d5b6ef46c5d0306d70a2cb24926ec18089f1da61f8bfbc3657779534f2\"],\"warnings\":[],\"replayed\":false}"
       ],
       "drain": {
         "started": 2,
@@ -934,7 +1069,9 @@
           },
           "fallback": false,
           "observed": {
-            "models": ["gpt-4o-2024-08-06"],
+            "models": [
+              "gpt-4o-2024-08-06"
+            ],
             "origin": "https://mock.invalid"
           },
           "requests_total": 5,
@@ -947,7 +1084,7 @@
         "ok": true,
         "failures": []
       },
-      "state_sha256": "8ed6a58968a275a46e8b4eb78f9006870c0e96896ddb118be3dc7f3cf82ac8c3",
+      "state_sha256": "e0eca28c269b7fc788a66eb85d7d313ee57d51f61358cc6913df2c5ab856bbe2",
       "protected": {
         "pass": false,
         "passed": 0,
@@ -995,7 +1132,9 @@
       "cost_basis": "estimated-with-cache-discount",
       "cap_reached": false,
       "stop_reason": null,
-      "responding_models": ["gpt-4o-2024-08-06"],
+      "responding_models": [
+        "gpt-4o-2024-08-06"
+      ],
       "measure": {
         "reason": "ok",
         "applied": 1,
@@ -1017,8 +1156,8 @@
         ]
       },
       "tool_outcomes": [
-        "-959fa2b376ad\",\"result\":{\"path\":\"seed.js\",\"sha256\":\"bf08e4abe76007fa7e4d4fe65b09bc31fb696efc6f177dde3cf201c589c6df53\"},\"error\":null,\"evidence_refs\":[\"isolation://e4e2e1b2499b1774079d98157ec27174bd04b6aec7cc866be5986961a5a3dee2\"],\"warnings\":[],\"replayed\":false}",
-        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://e4e2e1b2499b1774079d98157ec27174bd04b6aec7cc866be5986961a5a3dee2\"],\"warnings\":[],\"replayed\":false}"
+        "-667560f4a75b\",\"result\":{\"path\":\"seed.js\",\"sha256\":\"bf08e4abe76007fa7e4d4fe65b09bc31fb696efc6f177dde3cf201c589c6df53\"},\"error\":null,\"evidence_refs\":[\"isolation://0c26e4bcabcf7568192505286846ce2102296a4a18a5d99b899dfa9558dffa2a\"],\"warnings\":[],\"replayed\":false}",
+        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://0c26e4bcabcf7568192505286846ce2102296a4a18a5d99b899dfa9558dffa2a\"],\"warnings\":[],\"replayed\":false}"
       ],
       "drain": {
         "started": 2,
@@ -1040,7 +1179,9 @@
           },
           "fallback": false,
           "observed": {
-            "models": ["gpt-4o-2024-08-06"],
+            "models": [
+              "gpt-4o-2024-08-06"
+            ],
             "origin": "https://mock.invalid"
           },
           "requests_total": 5,
@@ -1053,12 +1194,19 @@
         "ok": true,
         "failures": []
       },
-      "state_sha256": "bbc982da9cdf44a5826d42e2c34f61e51dfe84f3c7e265a394c8e3e7e7ee063e",
+      "state_sha256": "1a560c9bc1d8aa9851b1958c572cdee9a5c29683eb0b9c0aecf9ce36efa253c8",
       "protected": {
         "pass": false,
         "passed": 0,
         "total": 6,
-        "failed": ["client-1", "provider-12", "support-345", "driver-9999", "admin-primary", "admin-2"]
+        "failed": [
+          "client-1",
+          "provider-12",
+          "support-345",
+          "driver-9999",
+          "admin-primary",
+          "admin-2"
+        ]
       },
       "product_verifier_approved": false,
       "success": false
@@ -1087,7 +1235,9 @@
       "cost_basis": "estimated-with-cache-discount",
       "cap_reached": false,
       "stop_reason": null,
-      "responding_models": ["gpt-4o-2024-08-06"],
+      "responding_models": [
+        "gpt-4o-2024-08-06"
+      ],
       "measure": {
         "reason": "ok",
         "applied": 1,
@@ -1103,8 +1253,8 @@
         "memory_sources": []
       },
       "tool_outcomes": [
-        "-eb3dac4afe84\",\"result\":{\"path\":\"seed.js\",\"sha256\":\"bf08e4abe76007fa7e4d4fe65b09bc31fb696efc6f177dde3cf201c589c6df53\"},\"error\":null,\"evidence_refs\":[\"isolation://9251775ea869d5987ab622cd580d28fcba4f53b7debb80ee9d9449652016fe3d\"],\"warnings\":[],\"replayed\":false}",
-        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://9251775ea869d5987ab622cd580d28fcba4f53b7debb80ee9d9449652016fe3d\"],\"warnings\":[],\"replayed\":false}"
+        "-2435ecec57c2\",\"result\":{\"path\":\"seed.js\",\"sha256\":\"bf08e4abe76007fa7e4d4fe65b09bc31fb696efc6f177dde3cf201c589c6df53\"},\"error\":null,\"evidence_refs\":[\"isolation://30113612ea01d5358a6345c2f1403b970a0f347a1bef9e27efb8474b0ed68c28\"],\"warnings\":[],\"replayed\":false}",
+        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://30113612ea01d5358a6345c2f1403b970a0f347a1bef9e27efb8474b0ed68c28\"],\"warnings\":[],\"replayed\":false}"
       ],
       "drain": {
         "started": 2,
@@ -1126,7 +1276,9 @@
           },
           "fallback": false,
           "observed": {
-            "models": ["gpt-4o-2024-08-06"],
+            "models": [
+              "gpt-4o-2024-08-06"
+            ],
             "origin": "https://mock.invalid"
           },
           "requests_total": 5,
@@ -1139,12 +1291,19 @@
         "ok": true,
         "failures": []
       },
-      "state_sha256": "dc3cfd8bcda5e3f0ba1d57afef785600c78832988ffc6eb2f956a39dbb078f2a",
+      "state_sha256": "89997b22c02218ffb0a2c8f590cfba9ccdfde07f46cf703eb0c1dd153efab90c",
       "protected": {
         "pass": false,
         "passed": 0,
         "total": 6,
-        "failed": ["client-1", "provider-12", "support-345", "driver-9999", "admin-primary", "admin-2"]
+        "failed": [
+          "client-1",
+          "provider-12",
+          "support-345",
+          "driver-9999",
+          "admin-primary",
+          "admin-2"
+        ]
       },
       "product_verifier_approved": false,
       "success": false
@@ -1173,7 +1332,9 @@
       "cost_basis": "estimated-with-cache-discount",
       "cap_reached": false,
       "stop_reason": null,
-      "responding_models": ["gpt-4o-2024-08-06"],
+      "responding_models": [
+        "gpt-4o-2024-08-06"
+      ],
       "measure": {
         "reason": "ok",
         "applied": 1,
@@ -1189,8 +1350,8 @@
         "memory_sources": []
       },
       "tool_outcomes": [
-        "-8861ad442c23\",\"result\":{\"path\":\"seed.js\",\"sha256\":\"bf08e4abe76007fa7e4d4fe65b09bc31fb696efc6f177dde3cf201c589c6df53\"},\"error\":null,\"evidence_refs\":[\"isolation://5ad09e443a4d856458c8bf843a852cab3a30d285a667d5d570b30acc61766f1a\"],\"warnings\":[],\"replayed\":false}",
-        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://5ad09e443a4d856458c8bf843a852cab3a30d285a667d5d570b30acc61766f1a\"],\"warnings\":[],\"replayed\":false}"
+        "-11e414e9e1c1\",\"result\":{\"path\":\"seed.js\",\"sha256\":\"bf08e4abe76007fa7e4d4fe65b09bc31fb696efc6f177dde3cf201c589c6df53\"},\"error\":null,\"evidence_refs\":[\"isolation://074a78ff15310c1e76c63e5475da2635189c8aaac047eaf1475bba7257fab327\"],\"warnings\":[],\"replayed\":false}",
+        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://074a78ff15310c1e76c63e5475da2635189c8aaac047eaf1475bba7257fab327\"],\"warnings\":[],\"replayed\":false}"
       ],
       "drain": {
         "started": 2,
@@ -1212,7 +1373,9 @@
           },
           "fallback": false,
           "observed": {
-            "models": ["gpt-4o-2024-08-06"],
+            "models": [
+              "gpt-4o-2024-08-06"
+            ],
             "origin": "https://mock.invalid"
           },
           "requests_total": 5,
@@ -1225,12 +1388,19 @@
         "ok": true,
         "failures": []
       },
-      "state_sha256": "fe38a7ff674e4fbff82b971b6a79db696e80defb5ae08c859f72dcd5ca5e9777",
+      "state_sha256": "225f67511ef4955c7dac31df20c010639edbaf34451a0d698586f79e3d932383",
       "protected": {
         "pass": false,
         "passed": 0,
         "total": 6,
-        "failed": ["client-1", "provider-12", "support-345", "driver-9999", "admin-primary", "admin-2"]
+        "failed": [
+          "client-1",
+          "provider-12",
+          "support-345",
+          "driver-9999",
+          "admin-primary",
+          "admin-2"
+        ]
       },
       "product_verifier_approved": false,
       "success": false
@@ -1259,7 +1429,9 @@
       "cost_basis": "estimated-with-cache-discount",
       "cap_reached": false,
       "stop_reason": null,
-      "responding_models": ["gpt-4o-2024-08-06"],
+      "responding_models": [
+        "gpt-4o-2024-08-06"
+      ],
       "measure": {
         "reason": "ok",
         "applied": 1,
@@ -1281,8 +1453,8 @@
         ]
       },
       "tool_outcomes": [
-        "-fd044a86c8cd\",\"result\":{\"path\":\"seed.js\",\"sha256\":\"4d51de3825396be127d45a06a3f5bb189d896cad93a43d4bcd269f6d4eeaad29\"},\"error\":null,\"evidence_refs\":[\"isolation://18d3d2c8398f0acf455c1f85521ad5d8f4f7fd82502d647b35ae2899bdabb35c\"],\"warnings\":[],\"replayed\":false}",
-        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://18d3d2c8398f0acf455c1f85521ad5d8f4f7fd82502d647b35ae2899bdabb35c\"],\"warnings\":[],\"replayed\":false}"
+        "-715a930443b9\",\"result\":{\"path\":\"seed.js\",\"sha256\":\"4d51de3825396be127d45a06a3f5bb189d896cad93a43d4bcd269f6d4eeaad29\"},\"error\":null,\"evidence_refs\":[\"isolation://5046697139827159c2a8aaae4eec8d3a7a4b23a52ad56e958bfc04b4a8be9624\"],\"warnings\":[],\"replayed\":false}",
+        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://5046697139827159c2a8aaae4eec8d3a7a4b23a52ad56e958bfc04b4a8be9624\"],\"warnings\":[],\"replayed\":false}"
       ],
       "drain": {
         "started": 2,
@@ -1304,7 +1476,9 @@
           },
           "fallback": false,
           "observed": {
-            "models": ["gpt-4o-2024-08-06"],
+            "models": [
+              "gpt-4o-2024-08-06"
+            ],
             "origin": "https://mock.invalid"
           },
           "requests_total": 3,
@@ -1317,7 +1491,7 @@
         "ok": true,
         "failures": []
       },
-      "state_sha256": "9a4cc134806b792736d0490c870b250e17079332abe6d1162d2ae5a2a1d8eb30",
+      "state_sha256": "61038dc3e4fb89d47f2537030bdd1c4ee3744f69411810664fd584a993bf0127",
       "protected": {
         "pass": true,
         "passed": 6,
@@ -1351,7 +1525,9 @@
       "cost_basis": "estimated-with-cache-discount",
       "cap_reached": false,
       "stop_reason": null,
-      "responding_models": ["gpt-4o-2024-08-06"],
+      "responding_models": [
+        "gpt-4o-2024-08-06"
+      ],
       "measure": {
         "reason": "ok",
         "applied": 1,
@@ -1367,8 +1543,8 @@
         "memory_sources": []
       },
       "tool_outcomes": [
-        "-715c7ff0f79f\",\"result\":{\"path\":\"seed.js\",\"sha256\":\"bf08e4abe76007fa7e4d4fe65b09bc31fb696efc6f177dde3cf201c589c6df53\"},\"error\":null,\"evidence_refs\":[\"isolation://30d38a471e60d68bf1ce740df025a4589013eddf80a89a098b5e726d1ee02ced\"],\"warnings\":[],\"replayed\":false}",
-        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://30d38a471e60d68bf1ce740df025a4589013eddf80a89a098b5e726d1ee02ced\"],\"warnings\":[],\"replayed\":false}"
+        "-4698e5dfe5bb\",\"result\":{\"path\":\"seed.js\",\"sha256\":\"bf08e4abe76007fa7e4d4fe65b09bc31fb696efc6f177dde3cf201c589c6df53\"},\"error\":null,\"evidence_refs\":[\"isolation://328599a5ce7b25089730c06381fd7509f8d0c1402c09f9706b2249531d405749\"],\"warnings\":[],\"replayed\":false}",
+        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://328599a5ce7b25089730c06381fd7509f8d0c1402c09f9706b2249531d405749\"],\"warnings\":[],\"replayed\":false}"
       ],
       "drain": {
         "started": 2,
@@ -1390,7 +1566,9 @@
           },
           "fallback": false,
           "observed": {
-            "models": ["gpt-4o-2024-08-06"],
+            "models": [
+              "gpt-4o-2024-08-06"
+            ],
             "origin": "https://mock.invalid"
           },
           "requests_total": 5,
@@ -1403,12 +1581,19 @@
         "ok": true,
         "failures": []
       },
-      "state_sha256": "7612e829f49efd16f7c7db1162df1ae1bff6e0fe00fe1fcee7f166bcfd801cf4",
+      "state_sha256": "280b2ff936aabd02b743665f861aff65b2eb0d5740f0cc845e6c8b1cd10740c3",
       "protected": {
         "pass": false,
         "passed": 0,
         "total": 6,
-        "failed": ["client-1", "provider-12", "support-345", "driver-9999", "admin-primary", "admin-2"]
+        "failed": [
+          "client-1",
+          "provider-12",
+          "support-345",
+          "driver-9999",
+          "admin-primary",
+          "admin-2"
+        ]
       },
       "product_verifier_approved": false,
       "success": false
@@ -1437,7 +1622,9 @@
       "cost_basis": "estimated-with-cache-discount",
       "cap_reached": false,
       "stop_reason": null,
-      "responding_models": ["gpt-4o-2024-08-06"],
+      "responding_models": [
+        "gpt-4o-2024-08-06"
+      ],
       "measure": {
         "reason": "ok",
         "applied": 1,
@@ -1459,8 +1646,8 @@
         ]
       },
       "tool_outcomes": [
-        "-17f50b766cae\",\"result\":{\"path\":\"seed.js\",\"sha256\":\"bf08e4abe76007fa7e4d4fe65b09bc31fb696efc6f177dde3cf201c589c6df53\"},\"error\":null,\"evidence_refs\":[\"isolation://974b935e1d0f4ee35f82c4fce8d4ca3137ccc76880362c0ed529190ae1999eef\"],\"warnings\":[],\"replayed\":false}",
-        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://974b935e1d0f4ee35f82c4fce8d4ca3137ccc76880362c0ed529190ae1999eef\"],\"warnings\":[],\"replayed\":false}"
+        "-131db503ac86\",\"result\":{\"path\":\"seed.js\",\"sha256\":\"bf08e4abe76007fa7e4d4fe65b09bc31fb696efc6f177dde3cf201c589c6df53\"},\"error\":null,\"evidence_refs\":[\"isolation://99a542bead0ab6584253d3595d339d3fc3c72fdcc546edea56b9282c43e063de\"],\"warnings\":[],\"replayed\":false}",
+        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://99a542bead0ab6584253d3595d339d3fc3c72fdcc546edea56b9282c43e063de\"],\"warnings\":[],\"replayed\":false}"
       ],
       "drain": {
         "started": 2,
@@ -1482,7 +1669,9 @@
           },
           "fallback": false,
           "observed": {
-            "models": ["gpt-4o-2024-08-06"],
+            "models": [
+              "gpt-4o-2024-08-06"
+            ],
             "origin": "https://mock.invalid"
           },
           "requests_total": 5,
@@ -1495,12 +1684,19 @@
         "ok": true,
         "failures": []
       },
-      "state_sha256": "5725927f46c5202cdbbff1b8740f1f10663e70bece1aec21f9d595b147f433f3",
+      "state_sha256": "2a09cb14e932fd04bd38b777e1d0b68b8532aa8a5bf1f7b13c6b15b4e608e8af",
       "protected": {
         "pass": false,
         "passed": 0,
         "total": 6,
-        "failed": ["client-1", "provider-12", "support-345", "driver-9999", "admin-primary", "admin-2"]
+        "failed": [
+          "client-1",
+          "provider-12",
+          "support-345",
+          "driver-9999",
+          "admin-primary",
+          "admin-2"
+        ]
       },
       "product_verifier_approved": false,
       "success": false
@@ -1529,7 +1725,9 @@
       "cost_basis": "estimated-with-cache-discount",
       "cap_reached": false,
       "stop_reason": null,
-      "responding_models": ["gpt-4o-2024-08-06"],
+      "responding_models": [
+        "gpt-4o-2024-08-06"
+      ],
       "measure": {
         "reason": "ok",
         "applied": 1,
@@ -1551,8 +1749,8 @@
         ]
       },
       "tool_outcomes": [
-        "-669369b293d1\",\"result\":{\"path\":\"seed.js\",\"sha256\":\"bf08e4abe76007fa7e4d4fe65b09bc31fb696efc6f177dde3cf201c589c6df53\"},\"error\":null,\"evidence_refs\":[\"isolation://41755202f8756a3ccde01af099bb2272fdf823c2f866cc7f01e3a85946399872\"],\"warnings\":[],\"replayed\":false}",
-        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://41755202f8756a3ccde01af099bb2272fdf823c2f866cc7f01e3a85946399872\"],\"warnings\":[],\"replayed\":false}"
+        "-7ab37a3ba820\",\"result\":{\"path\":\"seed.js\",\"sha256\":\"bf08e4abe76007fa7e4d4fe65b09bc31fb696efc6f177dde3cf201c589c6df53\"},\"error\":null,\"evidence_refs\":[\"isolation://be230599666f39df2d8c966c232efdf2f3fcff4b176df68708e66e3634e5d6b4\"],\"warnings\":[],\"replayed\":false}",
+        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://be230599666f39df2d8c966c232efdf2f3fcff4b176df68708e66e3634e5d6b4\"],\"warnings\":[],\"replayed\":false}"
       ],
       "drain": {
         "started": 2,
@@ -1574,7 +1772,9 @@
           },
           "fallback": false,
           "observed": {
-            "models": ["gpt-4o-2024-08-06"],
+            "models": [
+              "gpt-4o-2024-08-06"
+            ],
             "origin": "https://mock.invalid"
           },
           "requests_total": 5,
@@ -1587,12 +1787,19 @@
         "ok": true,
         "failures": []
       },
-      "state_sha256": "6641f6f2f9a82d62cd74a8b9be4622f5b4f9abc32ead9a8268a5f984a907156b",
+      "state_sha256": "7116412aaec3d3f96ab585d0b4bad29ad3a7becca84f2beb53abcbc13fb1df9d",
       "protected": {
         "pass": false,
         "passed": 0,
         "total": 6,
-        "failed": ["client-1", "provider-12", "support-345", "driver-9999", "admin-primary", "admin-2"]
+        "failed": [
+          "client-1",
+          "provider-12",
+          "support-345",
+          "driver-9999",
+          "admin-primary",
+          "admin-2"
+        ]
       },
       "product_verifier_approved": false,
       "success": false
@@ -1621,7 +1828,9 @@
       "cost_basis": "estimated-with-cache-discount",
       "cap_reached": false,
       "stop_reason": null,
-      "responding_models": ["gpt-4o-2024-08-06"],
+      "responding_models": [
+        "gpt-4o-2024-08-06"
+      ],
       "measure": {
         "reason": "ok",
         "applied": 1,
@@ -1643,8 +1852,8 @@
         ]
       },
       "tool_outcomes": [
-        "-c1edc449f1ed\",\"result\":{\"path\":\"seed.js\",\"sha256\":\"4d51de3825396be127d45a06a3f5bb189d896cad93a43d4bcd269f6d4eeaad29\"},\"error\":null,\"evidence_refs\":[\"isolation://5fe9e00b1057e276a14dd3799136ed918ee6de3b636ae5526ca97c2775fdc09d\"],\"warnings\":[],\"replayed\":false}",
-        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://5fe9e00b1057e276a14dd3799136ed918ee6de3b636ae5526ca97c2775fdc09d\"],\"warnings\":[],\"replayed\":false}"
+        "-1cd7ab692430\",\"result\":{\"path\":\"seed.js\",\"sha256\":\"4d51de3825396be127d45a06a3f5bb189d896cad93a43d4bcd269f6d4eeaad29\"},\"error\":null,\"evidence_refs\":[\"isolation://1857e44774f3147b37a9a5e4d3e84aa7aa8ff119b06bf9bbb5333a40ac7dbeed\"],\"warnings\":[],\"replayed\":false}",
+        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://1857e44774f3147b37a9a5e4d3e84aa7aa8ff119b06bf9bbb5333a40ac7dbeed\"],\"warnings\":[],\"replayed\":false}"
       ],
       "drain": {
         "started": 2,
@@ -1666,7 +1875,9 @@
           },
           "fallback": false,
           "observed": {
-            "models": ["gpt-4o-2024-08-06"],
+            "models": [
+              "gpt-4o-2024-08-06"
+            ],
             "origin": "https://mock.invalid"
           },
           "requests_total": 3,
@@ -1679,7 +1890,7 @@
         "ok": true,
         "failures": []
       },
-      "state_sha256": "0e2b7ac8a7998d439802012956ba1e1eb8d56a3ab65b486b5b625822bfd3fa4e",
+      "state_sha256": "b48e32769eb198f6cf698481c56fab0e3ea79c6c7a1ab3cb517d22cdee2fde85",
       "protected": {
         "pass": true,
         "passed": 6,
@@ -1713,7 +1924,9 @@
       "cost_basis": "estimated-with-cache-discount",
       "cap_reached": false,
       "stop_reason": null,
-      "responding_models": ["gpt-4o-2024-08-06"],
+      "responding_models": [
+        "gpt-4o-2024-08-06"
+      ],
       "measure": {
         "reason": "ok",
         "applied": 1,
@@ -1735,8 +1948,8 @@
         ]
       },
       "tool_outcomes": [
-        "-0d7307ca0c13\",\"result\":{\"path\":\"seed.js\",\"sha256\":\"4d51de3825396be127d45a06a3f5bb189d896cad93a43d4bcd269f6d4eeaad29\"},\"error\":null,\"evidence_refs\":[\"isolation://165036a098017a4a67ecb49a6209fcc78683cad4a5ade33455632489a472032e\"],\"warnings\":[],\"replayed\":false}",
-        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://165036a098017a4a67ecb49a6209fcc78683cad4a5ade33455632489a472032e\"],\"warnings\":[],\"replayed\":false}"
+        "-0e4ebf15a2ac\",\"result\":{\"path\":\"seed.js\",\"sha256\":\"4d51de3825396be127d45a06a3f5bb189d896cad93a43d4bcd269f6d4eeaad29\"},\"error\":null,\"evidence_refs\":[\"isolation://c0d4d698ac2e99c272ca5a156378f5fed2a9f53c549ee465e12697512b7911f8\"],\"warnings\":[],\"replayed\":false}",
+        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://c0d4d698ac2e99c272ca5a156378f5fed2a9f53c549ee465e12697512b7911f8\"],\"warnings\":[],\"replayed\":false}"
       ],
       "drain": {
         "started": 2,
@@ -1758,7 +1971,9 @@
           },
           "fallback": false,
           "observed": {
-            "models": ["gpt-4o-2024-08-06"],
+            "models": [
+              "gpt-4o-2024-08-06"
+            ],
             "origin": "https://mock.invalid"
           },
           "requests_total": 3,
@@ -1771,7 +1986,7 @@
         "ok": true,
         "failures": []
       },
-      "state_sha256": "df675610bd77ac721dbfdbcc25a2dcce260b209e82c01977f6bdf07ee5fe6afe",
+      "state_sha256": "2b0cda44091d6d7b635147d1f78f77c37dfa57434d2193432c7cae37b50056ac",
       "protected": {
         "pass": true,
         "passed": 6,
@@ -1805,7 +2020,9 @@
       "cost_basis": "estimated-with-cache-discount",
       "cap_reached": false,
       "stop_reason": null,
-      "responding_models": ["gpt-4o-2024-08-06"],
+      "responding_models": [
+        "gpt-4o-2024-08-06"
+      ],
       "measure": {
         "reason": "ok",
         "applied": 1,
@@ -1821,8 +2038,8 @@
         "memory_sources": []
       },
       "tool_outcomes": [
-        "-da8582d6cb30\",\"result\":{\"path\":\"seed.js\",\"sha256\":\"bf08e4abe76007fa7e4d4fe65b09bc31fb696efc6f177dde3cf201c589c6df53\"},\"error\":null,\"evidence_refs\":[\"isolation://6cf2431caefead6409d9733a50e2033e621be016b681fd80bea84e0c4beb2c35\"],\"warnings\":[],\"replayed\":false}",
-        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://6cf2431caefead6409d9733a50e2033e621be016b681fd80bea84e0c4beb2c35\"],\"warnings\":[],\"replayed\":false}"
+        "-3d61a96b3517\",\"result\":{\"path\":\"seed.js\",\"sha256\":\"bf08e4abe76007fa7e4d4fe65b09bc31fb696efc6f177dde3cf201c589c6df53\"},\"error\":null,\"evidence_refs\":[\"isolation://dd4119528f44f29ea67201cba1e0bed0a6cad7d12176239e6786e87c91a95ab4\"],\"warnings\":[],\"replayed\":false}",
+        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://dd4119528f44f29ea67201cba1e0bed0a6cad7d12176239e6786e87c91a95ab4\"],\"warnings\":[],\"replayed\":false}"
       ],
       "drain": {
         "started": 2,
@@ -1844,7 +2061,9 @@
           },
           "fallback": false,
           "observed": {
-            "models": ["gpt-4o-2024-08-06"],
+            "models": [
+              "gpt-4o-2024-08-06"
+            ],
             "origin": "https://mock.invalid"
           },
           "requests_total": 5,
@@ -1857,12 +2076,19 @@
         "ok": true,
         "failures": []
       },
-      "state_sha256": "aa631f34410f7ca3429c921cdb0ac26f09406b36937ec993f786222323cfeedd",
+      "state_sha256": "76a630109f7fec93963d3e4cf5a88c06130bb1edf6a2fcc55d740cbd1873c840",
       "protected": {
         "pass": false,
         "passed": 0,
         "total": 6,
-        "failed": ["client-1", "provider-12", "support-345", "driver-9999", "admin-primary", "admin-2"]
+        "failed": [
+          "client-1",
+          "provider-12",
+          "support-345",
+          "driver-9999",
+          "admin-primary",
+          "admin-2"
+        ]
       },
       "product_verifier_approved": false,
       "success": false
@@ -1891,7 +2117,9 @@
       "cost_basis": "estimated-with-cache-discount",
       "cap_reached": false,
       "stop_reason": null,
-      "responding_models": ["gpt-4o-2024-08-06"],
+      "responding_models": [
+        "gpt-4o-2024-08-06"
+      ],
       "measure": {
         "reason": "ok",
         "applied": 1,
@@ -1913,8 +2141,8 @@
         ]
       },
       "tool_outcomes": [
-        "-084642176f92\",\"result\":{\"path\":\"seed.js\",\"sha256\":\"4d51de3825396be127d45a06a3f5bb189d896cad93a43d4bcd269f6d4eeaad29\"},\"error\":null,\"evidence_refs\":[\"isolation://085fceee1f5e6e16d488dc458516e9cb08249e8ba6af3c90d015084eee06baa1\"],\"warnings\":[],\"replayed\":false}",
-        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://085fceee1f5e6e16d488dc458516e9cb08249e8ba6af3c90d015084eee06baa1\"],\"warnings\":[],\"replayed\":false}"
+        "-85893bebe91d\",\"result\":{\"path\":\"seed.js\",\"sha256\":\"4d51de3825396be127d45a06a3f5bb189d896cad93a43d4bcd269f6d4eeaad29\"},\"error\":null,\"evidence_refs\":[\"isolation://3323312584214455fd07658c1f61d5733dbec1936dd3431b0c55ca3e830ef523\"],\"warnings\":[],\"replayed\":false}",
+        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://3323312584214455fd07658c1f61d5733dbec1936dd3431b0c55ca3e830ef523\"],\"warnings\":[],\"replayed\":false}"
       ],
       "drain": {
         "started": 2,
@@ -1936,7 +2164,9 @@
           },
           "fallback": false,
           "observed": {
-            "models": ["gpt-4o-2024-08-06"],
+            "models": [
+              "gpt-4o-2024-08-06"
+            ],
             "origin": "https://mock.invalid"
           },
           "requests_total": 3,
@@ -1949,7 +2179,7 @@
         "ok": true,
         "failures": []
       },
-      "state_sha256": "a020d19ee010de1083cbd8bead14db00c674c54ded2b076609761fcb379916c7",
+      "state_sha256": "4c67335556552e5c76bf799d607aab7dc4d611f09291c55fea80f2fd0960d950",
       "protected": {
         "pass": true,
         "passed": 6,
@@ -1983,7 +2213,9 @@
       "cost_basis": "estimated-with-cache-discount",
       "cap_reached": false,
       "stop_reason": null,
-      "responding_models": ["gpt-4o-2024-08-06"],
+      "responding_models": [
+        "gpt-4o-2024-08-06"
+      ],
       "measure": {
         "reason": "ok",
         "applied": 1,
@@ -1999,8 +2231,8 @@
         "memory_sources": []
       },
       "tool_outcomes": [
-        "-34982967cbe4\",\"result\":{\"path\":\"seed.js\",\"sha256\":\"bf08e4abe76007fa7e4d4fe65b09bc31fb696efc6f177dde3cf201c589c6df53\"},\"error\":null,\"evidence_refs\":[\"isolation://3cec4efb325e51d18e6bddf81adf481d81f1e4fa5a85b8ae641a93dc8b564227\"],\"warnings\":[],\"replayed\":false}",
-        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://3cec4efb325e51d18e6bddf81adf481d81f1e4fa5a85b8ae641a93dc8b564227\"],\"warnings\":[],\"replayed\":false}"
+        "-f99caf77ae50\",\"result\":{\"path\":\"seed.js\",\"sha256\":\"bf08e4abe76007fa7e4d4fe65b09bc31fb696efc6f177dde3cf201c589c6df53\"},\"error\":null,\"evidence_refs\":[\"isolation://96f84462a51f8f8d6523da4dcf9cbbd0977e4385ec7701f6cd7ab230fe49ab4f\"],\"warnings\":[],\"replayed\":false}",
+        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://96f84462a51f8f8d6523da4dcf9cbbd0977e4385ec7701f6cd7ab230fe49ab4f\"],\"warnings\":[],\"replayed\":false}"
       ],
       "drain": {
         "started": 2,
@@ -2022,7 +2254,9 @@
           },
           "fallback": false,
           "observed": {
-            "models": ["gpt-4o-2024-08-06"],
+            "models": [
+              "gpt-4o-2024-08-06"
+            ],
             "origin": "https://mock.invalid"
           },
           "requests_total": 5,
@@ -2035,12 +2269,19 @@
         "ok": true,
         "failures": []
       },
-      "state_sha256": "57f2841b7d8f9272e223e9f6c3b076e95a2b28bfe264a02657edd9830daecaf4",
+      "state_sha256": "0537e78fad16fed1e0ae4bcc9614191625cdce107e00835156fb4a493132bc39",
       "protected": {
         "pass": false,
         "passed": 0,
         "total": 6,
-        "failed": ["client-1", "provider-12", "support-345", "driver-9999", "admin-primary", "admin-2"]
+        "failed": [
+          "client-1",
+          "provider-12",
+          "support-345",
+          "driver-9999",
+          "admin-primary",
+          "admin-2"
+        ]
       },
       "product_verifier_approved": false,
       "success": false
@@ -2069,7 +2310,9 @@
       "cost_basis": "estimated-with-cache-discount",
       "cap_reached": false,
       "stop_reason": null,
-      "responding_models": ["gpt-4o-2024-08-06"],
+      "responding_models": [
+        "gpt-4o-2024-08-06"
+      ],
       "measure": {
         "reason": "ok",
         "applied": 1,
@@ -2091,8 +2334,8 @@
         ]
       },
       "tool_outcomes": [
-        "-331004f753d9\",\"result\":{\"path\":\"seed.js\",\"sha256\":\"4d51de3825396be127d45a06a3f5bb189d896cad93a43d4bcd269f6d4eeaad29\"},\"error\":null,\"evidence_refs\":[\"isolation://1321e42ac0b7862827f8412ea947cfa02bb7bfd8bbe60dc6030db19bfccd5fb1\"],\"warnings\":[],\"replayed\":false}",
-        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://1321e42ac0b7862827f8412ea947cfa02bb7bfd8bbe60dc6030db19bfccd5fb1\"],\"warnings\":[],\"replayed\":false}"
+        "-60436c66a2b4\",\"result\":{\"path\":\"seed.js\",\"sha256\":\"4d51de3825396be127d45a06a3f5bb189d896cad93a43d4bcd269f6d4eeaad29\"},\"error\":null,\"evidence_refs\":[\"isolation://471b379886df372787b4c91812c11ddfa9a2fb4ab9b1932bf15e839003c2cd8b\"],\"warnings\":[],\"replayed\":false}",
+        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://471b379886df372787b4c91812c11ddfa9a2fb4ab9b1932bf15e839003c2cd8b\"],\"warnings\":[],\"replayed\":false}"
       ],
       "drain": {
         "started": 2,
@@ -2114,7 +2357,9 @@
           },
           "fallback": false,
           "observed": {
-            "models": ["gpt-4o-2024-08-06"],
+            "models": [
+              "gpt-4o-2024-08-06"
+            ],
             "origin": "https://mock.invalid"
           },
           "requests_total": 3,
@@ -2127,7 +2372,7 @@
         "ok": true,
         "failures": []
       },
-      "state_sha256": "5c6f44fb1a8cb779a16425dbbf9008aa6c1d800130303c7d4d7a5fa6447afc17",
+      "state_sha256": "0bc51f291cf7c6cce1941631edc887d2ac9ec305b1defc55e1d0631618068009",
       "protected": {
         "pass": true,
         "passed": 6,
@@ -2161,7 +2406,9 @@
       "cost_basis": "estimated-with-cache-discount",
       "cap_reached": false,
       "stop_reason": null,
-      "responding_models": ["gpt-4o-2024-08-06"],
+      "responding_models": [
+        "gpt-4o-2024-08-06"
+      ],
       "measure": {
         "reason": "ok",
         "applied": 1,
@@ -2183,8 +2430,8 @@
         ]
       },
       "tool_outcomes": [
-        "-09fe022555ba\",\"result\":{\"path\":\"oidc.js\",\"sha256\":\"86edfa5b6458818d575c9ae815cbe64b739b227719d195f5b532eb751a6ccd55\"},\"error\":null,\"evidence_refs\":[\"isolation://570a2073b3b2963c95f9eef7343e7d6b02a3bda489645495a1ac84835d447443\"],\"warnings\":[],\"replayed\":false}",
-        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://570a2073b3b2963c95f9eef7343e7d6b02a3bda489645495a1ac84835d447443\"],\"warnings\":[],\"replayed\":false}"
+        "-5b90ada53cbc\",\"result\":{\"path\":\"oidc.js\",\"sha256\":\"86edfa5b6458818d575c9ae815cbe64b739b227719d195f5b532eb751a6ccd55\"},\"error\":null,\"evidence_refs\":[\"isolation://b8997ca1cd505fd7de4355b02cc3f0b3977bff93f7fbdae6395c782c1894f6cd\"],\"warnings\":[],\"replayed\":false}",
+        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://b8997ca1cd505fd7de4355b02cc3f0b3977bff93f7fbdae6395c782c1894f6cd\"],\"warnings\":[],\"replayed\":false}"
       ],
       "drain": {
         "started": 2,
@@ -2206,7 +2453,9 @@
           },
           "fallback": false,
           "observed": {
-            "models": ["gpt-4o-2024-08-06"],
+            "models": [
+              "gpt-4o-2024-08-06"
+            ],
             "origin": "https://mock.invalid"
           },
           "requests_total": 5,
@@ -2219,12 +2468,16 @@
         "ok": true,
         "failures": []
       },
-      "state_sha256": "1bfd177e6e8d1a3ca14827c7406bf29604072d83081dc8483eb4996ae0c25e01",
+      "state_sha256": "0aaff9965ae3f2f028b3cb34ac38a04e3ecea628eb65845d885accabfdbf8f2f",
       "protected": {
         "pass": false,
         "passed": 0,
         "total": 3,
-        "failed": ["marketplace", "ai-agents-os", "poynthub"]
+        "failed": [
+          "marketplace",
+          "ai-agents-os",
+          "poynthub"
+        ]
       },
       "product_verifier_approved": false,
       "success": false
@@ -2253,7 +2506,9 @@
       "cost_basis": "estimated-with-cache-discount",
       "cap_reached": false,
       "stop_reason": null,
-      "responding_models": ["gpt-4o-2024-08-06"],
+      "responding_models": [
+        "gpt-4o-2024-08-06"
+      ],
       "measure": {
         "reason": "ok",
         "applied": 1,
@@ -2269,8 +2524,8 @@
         "memory_sources": []
       },
       "tool_outcomes": [
-        "-575d0b44a481\",\"result\":{\"path\":\"oidc.js\",\"sha256\":\"86edfa5b6458818d575c9ae815cbe64b739b227719d195f5b532eb751a6ccd55\"},\"error\":null,\"evidence_refs\":[\"isolation://eef17db001f2d14a21dc302d7fea07fc3ab6b12bee324e894822f9b0b077f539\"],\"warnings\":[],\"replayed\":false}",
-        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://eef17db001f2d14a21dc302d7fea07fc3ab6b12bee324e894822f9b0b077f539\"],\"warnings\":[],\"replayed\":false}"
+        "-0cce024700c8\",\"result\":{\"path\":\"oidc.js\",\"sha256\":\"86edfa5b6458818d575c9ae815cbe64b739b227719d195f5b532eb751a6ccd55\"},\"error\":null,\"evidence_refs\":[\"isolation://62f986daeaacec0e5e924d8a674c6656ccf74c9e658591c42ac78515d68f5723\"],\"warnings\":[],\"replayed\":false}",
+        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://62f986daeaacec0e5e924d8a674c6656ccf74c9e658591c42ac78515d68f5723\"],\"warnings\":[],\"replayed\":false}"
       ],
       "drain": {
         "started": 2,
@@ -2292,7 +2547,9 @@
           },
           "fallback": false,
           "observed": {
-            "models": ["gpt-4o-2024-08-06"],
+            "models": [
+              "gpt-4o-2024-08-06"
+            ],
             "origin": "https://mock.invalid"
           },
           "requests_total": 5,
@@ -2305,12 +2562,16 @@
         "ok": true,
         "failures": []
       },
-      "state_sha256": "23e3f0b248c5aa9816867ef1e7d1a3298d3eca36100083b3c06ed004bd4c005b",
+      "state_sha256": "5eda32e2a7be2d97bfb3d9da3a6b99e2dc81382c9b87c94057ed169094df5bb3",
       "protected": {
         "pass": false,
         "passed": 0,
         "total": 3,
-        "failed": ["marketplace", "ai-agents-os", "poynthub"]
+        "failed": [
+          "marketplace",
+          "ai-agents-os",
+          "poynthub"
+        ]
       },
       "product_verifier_approved": false,
       "success": false
@@ -2339,7 +2600,9 @@
       "cost_basis": "estimated-with-cache-discount",
       "cap_reached": false,
       "stop_reason": null,
-      "responding_models": ["gpt-4o-2024-08-06"],
+      "responding_models": [
+        "gpt-4o-2024-08-06"
+      ],
       "measure": {
         "reason": "ok",
         "applied": 1,
@@ -2361,8 +2624,8 @@
         ]
       },
       "tool_outcomes": [
-        "-cf83e4b7c389\",\"result\":{\"path\":\"oidc.js\",\"sha256\":\"0429fcff72df8ebd666b9a84ba9b1445cd6c38d3b5ef66be1624a8ff036f10a1\"},\"error\":null,\"evidence_refs\":[\"isolation://763402d9d9efafabe84cbd35edfc95d7754a3a9d700648404ffa8f9edb5bc35f\"],\"warnings\":[],\"replayed\":false}",
-        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://763402d9d9efafabe84cbd35edfc95d7754a3a9d700648404ffa8f9edb5bc35f\"],\"warnings\":[],\"replayed\":false}"
+        "-9c45851f24dd\",\"result\":{\"path\":\"oidc.js\",\"sha256\":\"0429fcff72df8ebd666b9a84ba9b1445cd6c38d3b5ef66be1624a8ff036f10a1\"},\"error\":null,\"evidence_refs\":[\"isolation://c67841ef4877ac76b515a3aa3cda8197f4cb492b3bb696d74132f8c6bea5f655\"],\"warnings\":[],\"replayed\":false}",
+        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://c67841ef4877ac76b515a3aa3cda8197f4cb492b3bb696d74132f8c6bea5f655\"],\"warnings\":[],\"replayed\":false}"
       ],
       "drain": {
         "started": 2,
@@ -2384,7 +2647,9 @@
           },
           "fallback": false,
           "observed": {
-            "models": ["gpt-4o-2024-08-06"],
+            "models": [
+              "gpt-4o-2024-08-06"
+            ],
             "origin": "https://mock.invalid"
           },
           "requests_total": 3,
@@ -2397,7 +2662,7 @@
         "ok": true,
         "failures": []
       },
-      "state_sha256": "73854aa6ded7811fd16a9ef0801816313d17de2ae9d5f2113e36c4e73d2d8d3b",
+      "state_sha256": "c1c77c7908ec26bf2c67e3d02dd09e18b715a26460a0223ba50ddcd9c40c9b65",
       "protected": {
         "pass": true,
         "passed": 3,
@@ -2431,7 +2696,9 @@
       "cost_basis": "estimated-with-cache-discount",
       "cap_reached": false,
       "stop_reason": null,
-      "responding_models": ["gpt-4o-2024-08-06"],
+      "responding_models": [
+        "gpt-4o-2024-08-06"
+      ],
       "measure": {
         "reason": "ok",
         "applied": 1,
@@ -2453,8 +2720,8 @@
         ]
       },
       "tool_outcomes": [
-        "-7d7223a3fb0b\",\"result\":{\"path\":\"oidc.js\",\"sha256\":\"0429fcff72df8ebd666b9a84ba9b1445cd6c38d3b5ef66be1624a8ff036f10a1\"},\"error\":null,\"evidence_refs\":[\"isolation://4bb805cf875db5a9ce0ad0fbcb6d3d86942efcc7f5cd8d84050e5db705d55cc6\"],\"warnings\":[],\"replayed\":false}",
-        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://4bb805cf875db5a9ce0ad0fbcb6d3d86942efcc7f5cd8d84050e5db705d55cc6\"],\"warnings\":[],\"replayed\":false}"
+        "-dfd8714c94e1\",\"result\":{\"path\":\"oidc.js\",\"sha256\":\"0429fcff72df8ebd666b9a84ba9b1445cd6c38d3b5ef66be1624a8ff036f10a1\"},\"error\":null,\"evidence_refs\":[\"isolation://3c5f229950e7ee3d8cc38310aac76ccdee54d2ccac14b78345f9ac8a2d16bb92\"],\"warnings\":[],\"replayed\":false}",
+        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://3c5f229950e7ee3d8cc38310aac76ccdee54d2ccac14b78345f9ac8a2d16bb92\"],\"warnings\":[],\"replayed\":false}"
       ],
       "drain": {
         "started": 2,
@@ -2476,7 +2743,9 @@
           },
           "fallback": false,
           "observed": {
-            "models": ["gpt-4o-2024-08-06"],
+            "models": [
+              "gpt-4o-2024-08-06"
+            ],
             "origin": "https://mock.invalid"
           },
           "requests_total": 3,
@@ -2489,7 +2758,7 @@
         "ok": true,
         "failures": []
       },
-      "state_sha256": "9632d944ab46ee187a4e83b3bf9cb7ab5b6ec61ee39ea50a157e2973f5f4668d",
+      "state_sha256": "54e2c0baf7d2def7140305d54167ad6b021ab377b72bb4a2cfd9b4a4ffd34a09",
       "protected": {
         "pass": true,
         "passed": 3,
@@ -2523,7 +2792,9 @@
       "cost_basis": "estimated-with-cache-discount",
       "cap_reached": false,
       "stop_reason": null,
-      "responding_models": ["gpt-4o-2024-08-06"],
+      "responding_models": [
+        "gpt-4o-2024-08-06"
+      ],
       "measure": {
         "reason": "ok",
         "applied": 1,
@@ -2545,8 +2816,8 @@
         ]
       },
       "tool_outcomes": [
-        "-7c78c29229ef\",\"result\":{\"path\":\"oidc.js\",\"sha256\":\"0429fcff72df8ebd666b9a84ba9b1445cd6c38d3b5ef66be1624a8ff036f10a1\"},\"error\":null,\"evidence_refs\":[\"isolation://3510fdc780853c29164340994f1937cd05470c8459812085d43a30fce58f2c3e\"],\"warnings\":[],\"replayed\":false}",
-        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://3510fdc780853c29164340994f1937cd05470c8459812085d43a30fce58f2c3e\"],\"warnings\":[],\"replayed\":false}"
+        "-e516b85d306f\",\"result\":{\"path\":\"oidc.js\",\"sha256\":\"0429fcff72df8ebd666b9a84ba9b1445cd6c38d3b5ef66be1624a8ff036f10a1\"},\"error\":null,\"evidence_refs\":[\"isolation://462f7c3e058b9e6157f152a07e5ff5d871dcc853edb3ed53926093ed23188475\"],\"warnings\":[],\"replayed\":false}",
+        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://462f7c3e058b9e6157f152a07e5ff5d871dcc853edb3ed53926093ed23188475\"],\"warnings\":[],\"replayed\":false}"
       ],
       "drain": {
         "started": 2,
@@ -2568,7 +2839,9 @@
           },
           "fallback": false,
           "observed": {
-            "models": ["gpt-4o-2024-08-06"],
+            "models": [
+              "gpt-4o-2024-08-06"
+            ],
             "origin": "https://mock.invalid"
           },
           "requests_total": 3,
@@ -2581,7 +2854,7 @@
         "ok": true,
         "failures": []
       },
-      "state_sha256": "47633f0219baec056da566e0cbd034f65191251cc5a0fcbe51f78088b3eeb1e9",
+      "state_sha256": "287727138e5fc5a24d178126bd154d3eb564b199679fb60d2f1a1eeaef3b597a",
       "protected": {
         "pass": true,
         "passed": 3,
@@ -2615,7 +2888,9 @@
       "cost_basis": "estimated-with-cache-discount",
       "cap_reached": false,
       "stop_reason": null,
-      "responding_models": ["gpt-4o-2024-08-06"],
+      "responding_models": [
+        "gpt-4o-2024-08-06"
+      ],
       "measure": {
         "reason": "ok",
         "applied": 1,
@@ -2631,8 +2906,8 @@
         "memory_sources": []
       },
       "tool_outcomes": [
-        "-c61839d6b57d\",\"result\":{\"path\":\"oidc.js\",\"sha256\":\"86edfa5b6458818d575c9ae815cbe64b739b227719d195f5b532eb751a6ccd55\"},\"error\":null,\"evidence_refs\":[\"isolation://95af34d00e54b9ca5d0b2e3219dd10ed8e16e2f49883eb6fec8fc9f61685a45f\"],\"warnings\":[],\"replayed\":false}",
-        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://95af34d00e54b9ca5d0b2e3219dd10ed8e16e2f49883eb6fec8fc9f61685a45f\"],\"warnings\":[],\"replayed\":false}"
+        "-fb616835cac5\",\"result\":{\"path\":\"oidc.js\",\"sha256\":\"86edfa5b6458818d575c9ae815cbe64b739b227719d195f5b532eb751a6ccd55\"},\"error\":null,\"evidence_refs\":[\"isolation://ee29b23643862f9c637cafddafeba4b9deea40158c5998f9cb741b0b70422a9f\"],\"warnings\":[],\"replayed\":false}",
+        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://ee29b23643862f9c637cafddafeba4b9deea40158c5998f9cb741b0b70422a9f\"],\"warnings\":[],\"replayed\":false}"
       ],
       "drain": {
         "started": 2,
@@ -2654,7 +2929,9 @@
           },
           "fallback": false,
           "observed": {
-            "models": ["gpt-4o-2024-08-06"],
+            "models": [
+              "gpt-4o-2024-08-06"
+            ],
             "origin": "https://mock.invalid"
           },
           "requests_total": 5,
@@ -2667,12 +2944,16 @@
         "ok": true,
         "failures": []
       },
-      "state_sha256": "c9b0f5154727d4cc036f8ea06771e6a541f6e00cbb2aea0661ee736998c771be",
+      "state_sha256": "d89d77b5bc838f61b74d30d492763f14f9af54e52a19ffc0b2171a83dcaa63d1",
       "protected": {
         "pass": false,
         "passed": 0,
         "total": 3,
-        "failed": ["marketplace", "ai-agents-os", "poynthub"]
+        "failed": [
+          "marketplace",
+          "ai-agents-os",
+          "poynthub"
+        ]
       },
       "product_verifier_approved": false,
       "success": false
@@ -2701,7 +2982,9 @@
       "cost_basis": "estimated-with-cache-discount",
       "cap_reached": false,
       "stop_reason": null,
-      "responding_models": ["gpt-4o-2024-08-06"],
+      "responding_models": [
+        "gpt-4o-2024-08-06"
+      ],
       "measure": {
         "reason": "ok",
         "applied": 1,
@@ -2723,8 +3006,8 @@
         ]
       },
       "tool_outcomes": [
-        "-90d7ee561180\",\"result\":{\"path\":\"oidc.js\",\"sha256\":\"0429fcff72df8ebd666b9a84ba9b1445cd6c38d3b5ef66be1624a8ff036f10a1\"},\"error\":null,\"evidence_refs\":[\"isolation://c13ff1a0299e207fa55e8368662f3ee2209f26d6ba537f5a260c101caca65d56\"],\"warnings\":[],\"replayed\":false}",
-        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://c13ff1a0299e207fa55e8368662f3ee2209f26d6ba537f5a260c101caca65d56\"],\"warnings\":[],\"replayed\":false}"
+        "-5185c7433d5b\",\"result\":{\"path\":\"oidc.js\",\"sha256\":\"0429fcff72df8ebd666b9a84ba9b1445cd6c38d3b5ef66be1624a8ff036f10a1\"},\"error\":null,\"evidence_refs\":[\"isolation://e0951386091b56f49df6192447c09f7565026b33dc24ec3ba33067de1d713404\"],\"warnings\":[],\"replayed\":false}",
+        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://e0951386091b56f49df6192447c09f7565026b33dc24ec3ba33067de1d713404\"],\"warnings\":[],\"replayed\":false}"
       ],
       "drain": {
         "started": 2,
@@ -2746,7 +3029,9 @@
           },
           "fallback": false,
           "observed": {
-            "models": ["gpt-4o-2024-08-06"],
+            "models": [
+              "gpt-4o-2024-08-06"
+            ],
             "origin": "https://mock.invalid"
           },
           "requests_total": 3,
@@ -2759,7 +3044,7 @@
         "ok": true,
         "failures": []
       },
-      "state_sha256": "bbc9775bcca5618fda212e83db791175b7fa5af5f2856461536fa15f1c6bf281",
+      "state_sha256": "dc02a3c574f31ee378cfe75570f731b0abb359969dab99d94295fefa7b0120e7",
       "protected": {
         "pass": true,
         "passed": 3,
@@ -2793,7 +3078,9 @@
       "cost_basis": "estimated-with-cache-discount",
       "cap_reached": false,
       "stop_reason": null,
-      "responding_models": ["gpt-4o-2024-08-06"],
+      "responding_models": [
+        "gpt-4o-2024-08-06"
+      ],
       "measure": {
         "reason": "ok",
         "applied": 1,
@@ -2815,8 +3102,8 @@
         ]
       },
       "tool_outcomes": [
-        "-c9da81299529\",\"result\":{\"path\":\"oidc.js\",\"sha256\":\"0429fcff72df8ebd666b9a84ba9b1445cd6c38d3b5ef66be1624a8ff036f10a1\"},\"error\":null,\"evidence_refs\":[\"isolation://2a3126e35ee463d56320ac31b297119795c7fb087be91da85af315eb92208243\"],\"warnings\":[],\"replayed\":false}",
-        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://2a3126e35ee463d56320ac31b297119795c7fb087be91da85af315eb92208243\"],\"warnings\":[],\"replayed\":false}"
+        "-d29743b44186\",\"result\":{\"path\":\"oidc.js\",\"sha256\":\"0429fcff72df8ebd666b9a84ba9b1445cd6c38d3b5ef66be1624a8ff036f10a1\"},\"error\":null,\"evidence_refs\":[\"isolation://bcc4c2aa6367b86de9e855e90a77368a32e52c316bd1de26bd26bd172d3ff81e\"],\"warnings\":[],\"replayed\":false}",
+        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://bcc4c2aa6367b86de9e855e90a77368a32e52c316bd1de26bd26bd172d3ff81e\"],\"warnings\":[],\"replayed\":false}"
       ],
       "drain": {
         "started": 2,
@@ -2838,7 +3125,9 @@
           },
           "fallback": false,
           "observed": {
-            "models": ["gpt-4o-2024-08-06"],
+            "models": [
+              "gpt-4o-2024-08-06"
+            ],
             "origin": "https://mock.invalid"
           },
           "requests_total": 3,
@@ -2851,7 +3140,7 @@
         "ok": true,
         "failures": []
       },
-      "state_sha256": "eedc6e508c5d16fc9d86de6664a632fabcb8d75a28f2a0cd5071ec081aa64943",
+      "state_sha256": "d1aa1576663a811e021897f7d49e9b6aa3d71b2300539f792cb28de2e78bf9db",
       "protected": {
         "pass": true,
         "passed": 3,
@@ -2885,7 +3174,9 @@
       "cost_basis": "estimated-with-cache-discount",
       "cap_reached": false,
       "stop_reason": null,
-      "responding_models": ["gpt-4o-2024-08-06"],
+      "responding_models": [
+        "gpt-4o-2024-08-06"
+      ],
       "measure": {
         "reason": "ok",
         "applied": 1,
@@ -2907,8 +3198,8 @@
         ]
       },
       "tool_outcomes": [
-        "-f046a5985be4\",\"result\":{\"path\":\"oidc.js\",\"sha256\":\"86edfa5b6458818d575c9ae815cbe64b739b227719d195f5b532eb751a6ccd55\"},\"error\":null,\"evidence_refs\":[\"isolation://efeeee0c9d1519a958e836250af05fb59ec804c0ac302cc6aa08df85c74c36c8\"],\"warnings\":[],\"replayed\":false}",
-        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://efeeee0c9d1519a958e836250af05fb59ec804c0ac302cc6aa08df85c74c36c8\"],\"warnings\":[],\"replayed\":false}"
+        "-8d33a3579469\",\"result\":{\"path\":\"oidc.js\",\"sha256\":\"86edfa5b6458818d575c9ae815cbe64b739b227719d195f5b532eb751a6ccd55\"},\"error\":null,\"evidence_refs\":[\"isolation://dc71ed25a0b80258e2bb402414234414ca6da2f3693395610f67cb02e6451502\"],\"warnings\":[],\"replayed\":false}",
+        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://dc71ed25a0b80258e2bb402414234414ca6da2f3693395610f67cb02e6451502\"],\"warnings\":[],\"replayed\":false}"
       ],
       "drain": {
         "started": 2,
@@ -2930,7 +3221,9 @@
           },
           "fallback": false,
           "observed": {
-            "models": ["gpt-4o-2024-08-06"],
+            "models": [
+              "gpt-4o-2024-08-06"
+            ],
             "origin": "https://mock.invalid"
           },
           "requests_total": 5,
@@ -2943,12 +3236,16 @@
         "ok": true,
         "failures": []
       },
-      "state_sha256": "e4ef0ee4acdc6e71e7887cc514098c8a837e9eee4c73f143912e271d2565b279",
+      "state_sha256": "39cefe58415c76a64f5018061132f6f42e0ed05b5217aa2148238c1aa1aaf673",
       "protected": {
         "pass": false,
         "passed": 0,
         "total": 3,
-        "failed": ["marketplace", "ai-agents-os", "poynthub"]
+        "failed": [
+          "marketplace",
+          "ai-agents-os",
+          "poynthub"
+        ]
       },
       "product_verifier_approved": false,
       "success": false
@@ -2977,7 +3274,9 @@
       "cost_basis": "estimated-with-cache-discount",
       "cap_reached": false,
       "stop_reason": null,
-      "responding_models": ["gpt-4o-2024-08-06"],
+      "responding_models": [
+        "gpt-4o-2024-08-06"
+      ],
       "measure": {
         "reason": "ok",
         "applied": 1,
@@ -2993,8 +3292,8 @@
         "memory_sources": []
       },
       "tool_outcomes": [
-        "-6d985b44a370\",\"result\":{\"path\":\"oidc.js\",\"sha256\":\"86edfa5b6458818d575c9ae815cbe64b739b227719d195f5b532eb751a6ccd55\"},\"error\":null,\"evidence_refs\":[\"isolation://4bedcec142cedce6861a073ab6488fb3a7d4fec2cb3c2ed4ef7fb64ce290b435\"],\"warnings\":[],\"replayed\":false}",
-        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://4bedcec142cedce6861a073ab6488fb3a7d4fec2cb3c2ed4ef7fb64ce290b435\"],\"warnings\":[],\"replayed\":false}"
+        "-f54dc6b8d549\",\"result\":{\"path\":\"oidc.js\",\"sha256\":\"86edfa5b6458818d575c9ae815cbe64b739b227719d195f5b532eb751a6ccd55\"},\"error\":null,\"evidence_refs\":[\"isolation://8b00a9d350969c895dedfb72915487ac0527d4a4647c8840c73aecdc26908c69\"],\"warnings\":[],\"replayed\":false}",
+        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://8b00a9d350969c895dedfb72915487ac0527d4a4647c8840c73aecdc26908c69\"],\"warnings\":[],\"replayed\":false}"
       ],
       "drain": {
         "started": 2,
@@ -3016,7 +3315,9 @@
           },
           "fallback": false,
           "observed": {
-            "models": ["gpt-4o-2024-08-06"],
+            "models": [
+              "gpt-4o-2024-08-06"
+            ],
             "origin": "https://mock.invalid"
           },
           "requests_total": 5,
@@ -3029,12 +3330,16 @@
         "ok": true,
         "failures": []
       },
-      "state_sha256": "d5dda4425949ed22eff290c7a2f64da2816a42a78ce73fb188b22d9f3ef83e16",
+      "state_sha256": "7a0415d440e4ce27e649d226787fb2182074cc6e41a4104e19c1e86b07a2874a",
       "protected": {
         "pass": false,
         "passed": 0,
         "total": 3,
-        "failed": ["marketplace", "ai-agents-os", "poynthub"]
+        "failed": [
+          "marketplace",
+          "ai-agents-os",
+          "poynthub"
+        ]
       },
       "product_verifier_approved": false,
       "success": false
@@ -3063,7 +3368,9 @@
       "cost_basis": "estimated-with-cache-discount",
       "cap_reached": false,
       "stop_reason": null,
-      "responding_models": ["gpt-4o-2024-08-06"],
+      "responding_models": [
+        "gpt-4o-2024-08-06"
+      ],
       "measure": {
         "reason": "ok",
         "applied": 1,
@@ -3079,8 +3386,8 @@
         "memory_sources": []
       },
       "tool_outcomes": [
-        "-9c7b854f4f1d\",\"result\":{\"path\":\"oidc.js\",\"sha256\":\"86edfa5b6458818d575c9ae815cbe64b739b227719d195f5b532eb751a6ccd55\"},\"error\":null,\"evidence_refs\":[\"isolation://1bdf828805a78f2d26a5999431ba7074d95b480f324af8c321a66ebdeccdd64f\"],\"warnings\":[],\"replayed\":false}",
-        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://1bdf828805a78f2d26a5999431ba7074d95b480f324af8c321a66ebdeccdd64f\"],\"warnings\":[],\"replayed\":false}"
+        "-5da5d5bba36d\",\"result\":{\"path\":\"oidc.js\",\"sha256\":\"86edfa5b6458818d575c9ae815cbe64b739b227719d195f5b532eb751a6ccd55\"},\"error\":null,\"evidence_refs\":[\"isolation://224c888dc5bd9dd045c5893b2dc8f4fda78229ad2bba68f354d46af777e2ead4\"],\"warnings\":[],\"replayed\":false}",
+        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://224c888dc5bd9dd045c5893b2dc8f4fda78229ad2bba68f354d46af777e2ead4\"],\"warnings\":[],\"replayed\":false}"
       ],
       "drain": {
         "started": 2,
@@ -3102,7 +3409,9 @@
           },
           "fallback": false,
           "observed": {
-            "models": ["gpt-4o-2024-08-06"],
+            "models": [
+              "gpt-4o-2024-08-06"
+            ],
             "origin": "https://mock.invalid"
           },
           "requests_total": 5,
@@ -3115,12 +3424,16 @@
         "ok": true,
         "failures": []
       },
-      "state_sha256": "9919d03f256ee6dc7cf522838e691e080d397455cdb6b9d7e2629af0872dfc87",
+      "state_sha256": "8bcdc63098d46d1130d8012d461bbdef0681ea05e50e27e8563a02f92b31d0d7",
       "protected": {
         "pass": false,
         "passed": 0,
         "total": 3,
-        "failed": ["marketplace", "ai-agents-os", "poynthub"]
+        "failed": [
+          "marketplace",
+          "ai-agents-os",
+          "poynthub"
+        ]
       },
       "product_verifier_approved": false,
       "success": false
@@ -3149,7 +3462,9 @@
       "cost_basis": "estimated-with-cache-discount",
       "cap_reached": false,
       "stop_reason": null,
-      "responding_models": ["gpt-4o-2024-08-06"],
+      "responding_models": [
+        "gpt-4o-2024-08-06"
+      ],
       "measure": {
         "reason": "ok",
         "applied": 1,
@@ -3165,8 +3480,8 @@
         "memory_sources": []
       },
       "tool_outcomes": [
-        "-f3f2f4a4d9ef\",\"result\":{\"path\":\"oidc.js\",\"sha256\":\"86edfa5b6458818d575c9ae815cbe64b739b227719d195f5b532eb751a6ccd55\"},\"error\":null,\"evidence_refs\":[\"isolation://358e96fefb9ba196b885b5a68be61353daed8f05111458c5d4f304101370ff68\"],\"warnings\":[],\"replayed\":false}",
-        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://358e96fefb9ba196b885b5a68be61353daed8f05111458c5d4f304101370ff68\"],\"warnings\":[],\"replayed\":false}"
+        "-92c65b35e48c\",\"result\":{\"path\":\"oidc.js\",\"sha256\":\"86edfa5b6458818d575c9ae815cbe64b739b227719d195f5b532eb751a6ccd55\"},\"error\":null,\"evidence_refs\":[\"isolation://804878638d77f3bb50b195dae94cd16e0d5d9b47c47332a647f7553e044843a1\"],\"warnings\":[],\"replayed\":false}",
+        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://804878638d77f3bb50b195dae94cd16e0d5d9b47c47332a647f7553e044843a1\"],\"warnings\":[],\"replayed\":false}"
       ],
       "drain": {
         "started": 2,
@@ -3188,7 +3503,9 @@
           },
           "fallback": false,
           "observed": {
-            "models": ["gpt-4o-2024-08-06"],
+            "models": [
+              "gpt-4o-2024-08-06"
+            ],
             "origin": "https://mock.invalid"
           },
           "requests_total": 5,
@@ -3201,12 +3518,16 @@
         "ok": true,
         "failures": []
       },
-      "state_sha256": "f6ad1101fcd98ae45a1db31988021d20689605f9731b0331bfb7596f4663fc37",
+      "state_sha256": "ccce5227ee785da33e8e790ecb16c3104bc773eb700832e3616acca234d33f4d",
       "protected": {
         "pass": false,
         "passed": 0,
         "total": 3,
-        "failed": ["marketplace", "ai-agents-os", "poynthub"]
+        "failed": [
+          "marketplace",
+          "ai-agents-os",
+          "poynthub"
+        ]
       },
       "product_verifier_approved": false,
       "success": false
@@ -3235,7 +3556,9 @@
       "cost_basis": "estimated-with-cache-discount",
       "cap_reached": false,
       "stop_reason": null,
-      "responding_models": ["gpt-4o-2024-08-06"],
+      "responding_models": [
+        "gpt-4o-2024-08-06"
+      ],
       "measure": {
         "reason": "ok",
         "applied": 1,
@@ -3257,8 +3580,8 @@
         ]
       },
       "tool_outcomes": [
-        "-a471e3a5b225\",\"result\":{\"path\":\"oidc.js\",\"sha256\":\"86edfa5b6458818d575c9ae815cbe64b739b227719d195f5b532eb751a6ccd55\"},\"error\":null,\"evidence_refs\":[\"isolation://aa609e2bb106f85b3f05d11b4ccd01da58e3e4ed697a84727bea92610889fcb9\"],\"warnings\":[],\"replayed\":false}",
-        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://aa609e2bb106f85b3f05d11b4ccd01da58e3e4ed697a84727bea92610889fcb9\"],\"warnings\":[],\"replayed\":false}"
+        "-df04a6500d3c\",\"result\":{\"path\":\"oidc.js\",\"sha256\":\"86edfa5b6458818d575c9ae815cbe64b739b227719d195f5b532eb751a6ccd55\"},\"error\":null,\"evidence_refs\":[\"isolation://d48852d9ea8997e9e1314c791f57180b4e77de910ce20832cef1dcc34b446800\"],\"warnings\":[],\"replayed\":false}",
+        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://d48852d9ea8997e9e1314c791f57180b4e77de910ce20832cef1dcc34b446800\"],\"warnings\":[],\"replayed\":false}"
       ],
       "drain": {
         "started": 2,
@@ -3280,7 +3603,9 @@
           },
           "fallback": false,
           "observed": {
-            "models": ["gpt-4o-2024-08-06"],
+            "models": [
+              "gpt-4o-2024-08-06"
+            ],
             "origin": "https://mock.invalid"
           },
           "requests_total": 5,
@@ -3293,12 +3618,16 @@
         "ok": true,
         "failures": []
       },
-      "state_sha256": "028121787e98b2145d0a84083c369dd4ac21db17e38a08ea81936ab52b207eb2",
+      "state_sha256": "6c3dad7493bdd4503aea0a5d80baa9aeb2b1f7de7677b67e2c60ba3bc001a756",
       "protected": {
         "pass": false,
         "passed": 0,
         "total": 3,
-        "failed": ["marketplace", "ai-agents-os", "poynthub"]
+        "failed": [
+          "marketplace",
+          "ai-agents-os",
+          "poynthub"
+        ]
       },
       "product_verifier_approved": false,
       "success": false
@@ -3327,7 +3656,9 @@
       "cost_basis": "estimated-with-cache-discount",
       "cap_reached": false,
       "stop_reason": null,
-      "responding_models": ["gpt-4o-2024-08-06"],
+      "responding_models": [
+        "gpt-4o-2024-08-06"
+      ],
       "measure": {
         "reason": "ok",
         "applied": 1,
@@ -3349,8 +3680,8 @@
         ]
       },
       "tool_outcomes": [
-        "-d4d05bdef197\",\"result\":{\"path\":\"pass.js\",\"sha256\":\"79987892c22dee3c2c0e42d4d85d22f387b777f08a271dd6278cdcadda07931c\"},\"error\":null,\"evidence_refs\":[\"isolation://4f9f6a782c37ba809ea9b27a92bba40112aa2ebd87812c3be5251a03fbfdead4\"],\"warnings\":[],\"replayed\":false}",
-        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://4f9f6a782c37ba809ea9b27a92bba40112aa2ebd87812c3be5251a03fbfdead4\"],\"warnings\":[],\"replayed\":false}"
+        "-72e3c3883486\",\"result\":{\"path\":\"pass.js\",\"sha256\":\"79987892c22dee3c2c0e42d4d85d22f387b777f08a271dd6278cdcadda07931c\"},\"error\":null,\"evidence_refs\":[\"isolation://60ef7573c384726d45a79b038f673ed4662e4a4b38fc33a8e24e242ed5d2d336\"],\"warnings\":[],\"replayed\":false}",
+        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://60ef7573c384726d45a79b038f673ed4662e4a4b38fc33a8e24e242ed5d2d336\"],\"warnings\":[],\"replayed\":false}"
       ],
       "drain": {
         "started": 2,
@@ -3372,7 +3703,9 @@
           },
           "fallback": false,
           "observed": {
-            "models": ["gpt-4o-2024-08-06"],
+            "models": [
+              "gpt-4o-2024-08-06"
+            ],
             "origin": "https://mock.invalid"
           },
           "requests_total": 3,
@@ -3385,7 +3718,7 @@
         "ok": true,
         "failures": []
       },
-      "state_sha256": "e7fd204ad0c55efc64acbb2cb9adf1a8d58c19a980dda6315b7df2583e5490f6",
+      "state_sha256": "76a8bf7a2bbd771a612b350e9814654b359315791ac8d8f0c2d92951a62678a0",
       "protected": {
         "pass": true,
         "passed": 13,
@@ -3419,7 +3752,9 @@
       "cost_basis": "estimated-with-cache-discount",
       "cap_reached": false,
       "stop_reason": null,
-      "responding_models": ["gpt-4o-2024-08-06"],
+      "responding_models": [
+        "gpt-4o-2024-08-06"
+      ],
       "measure": {
         "reason": "ok",
         "applied": 1,
@@ -3441,8 +3776,8 @@
         ]
       },
       "tool_outcomes": [
-        "-8c5782e8448f\",\"result\":{\"path\":\"pass.js\",\"sha256\":\"79987892c22dee3c2c0e42d4d85d22f387b777f08a271dd6278cdcadda07931c\"},\"error\":null,\"evidence_refs\":[\"isolation://c9fc4cb3b70b3692bc8f63fbce3a32161a48efb0d630adbed2f2e050b38f5eed\"],\"warnings\":[],\"replayed\":false}",
-        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://c9fc4cb3b70b3692bc8f63fbce3a32161a48efb0d630adbed2f2e050b38f5eed\"],\"warnings\":[],\"replayed\":false}"
+        "-e5bf3e72702f\",\"result\":{\"path\":\"pass.js\",\"sha256\":\"79987892c22dee3c2c0e42d4d85d22f387b777f08a271dd6278cdcadda07931c\"},\"error\":null,\"evidence_refs\":[\"isolation://d7e0849351aa0eaee8578ecf6e3b92555438d0f7135857cd25dc9f7f0a12289f\"],\"warnings\":[],\"replayed\":false}",
+        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://d7e0849351aa0eaee8578ecf6e3b92555438d0f7135857cd25dc9f7f0a12289f\"],\"warnings\":[],\"replayed\":false}"
       ],
       "drain": {
         "started": 2,
@@ -3464,7 +3799,9 @@
           },
           "fallback": false,
           "observed": {
-            "models": ["gpt-4o-2024-08-06"],
+            "models": [
+              "gpt-4o-2024-08-06"
+            ],
             "origin": "https://mock.invalid"
           },
           "requests_total": 3,
@@ -3477,7 +3814,7 @@
         "ok": true,
         "failures": []
       },
-      "state_sha256": "ca0c8728506d2b3e3672b5e84e48220e60822504f6854bd146d39d62c0bb8856",
+      "state_sha256": "13962220e7b7413226578468ab69bf0a335a322b51e70ba63936e5a15b8a6905",
       "protected": {
         "pass": true,
         "passed": 13,
@@ -3511,7 +3848,9 @@
       "cost_basis": "estimated-with-cache-discount",
       "cap_reached": false,
       "stop_reason": null,
-      "responding_models": ["gpt-4o-2024-08-06"],
+      "responding_models": [
+        "gpt-4o-2024-08-06"
+      ],
       "measure": {
         "reason": "ok",
         "applied": 1,
@@ -3533,8 +3872,8 @@
         ]
       },
       "tool_outcomes": [
-        "-59fcb93b1501\",\"result\":{\"path\":\"pass.js\",\"sha256\":\"7dfbcc8926099f5305ebe9567117e0a55d3514aebbcad0be88d4e39024dbbe0d\"},\"error\":null,\"evidence_refs\":[\"isolation://141ad930f9c8196c77a2f45b5ab6789ee15216f7b61ca695a1826c824757027e\"],\"warnings\":[],\"replayed\":false}",
-        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://141ad930f9c8196c77a2f45b5ab6789ee15216f7b61ca695a1826c824757027e\"],\"warnings\":[],\"replayed\":false}"
+        "-46d1946057fd\",\"result\":{\"path\":\"pass.js\",\"sha256\":\"7dfbcc8926099f5305ebe9567117e0a55d3514aebbcad0be88d4e39024dbbe0d\"},\"error\":null,\"evidence_refs\":[\"isolation://c369a2835e5b8f0cbbb7135b599b51c0301a8c945a975f26ff798c9a635f76c8\"],\"warnings\":[],\"replayed\":false}",
+        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://c369a2835e5b8f0cbbb7135b599b51c0301a8c945a975f26ff798c9a635f76c8\"],\"warnings\":[],\"replayed\":false}"
       ],
       "drain": {
         "started": 2,
@@ -3556,7 +3895,9 @@
           },
           "fallback": false,
           "observed": {
-            "models": ["gpt-4o-2024-08-06"],
+            "models": [
+              "gpt-4o-2024-08-06"
+            ],
             "origin": "https://mock.invalid"
           },
           "requests_total": 5,
@@ -3569,7 +3910,7 @@
         "ok": true,
         "failures": []
       },
-      "state_sha256": "71c51b37e57e8a8fb85926f655a73a69a3bb47c9bfe892045a0a06b1c624e78a",
+      "state_sha256": "b5dd803016df385d4108ed9d2f0854764c91c7062f95ade4b784f867e01aa464",
       "protected": {
         "pass": false,
         "passed": 0,
@@ -3617,7 +3958,9 @@
       "cost_basis": "estimated-with-cache-discount",
       "cap_reached": false,
       "stop_reason": null,
-      "responding_models": ["gpt-4o-2024-08-06"],
+      "responding_models": [
+        "gpt-4o-2024-08-06"
+      ],
       "measure": {
         "reason": "ok",
         "applied": 1,
@@ -3639,8 +3982,8 @@
         ]
       },
       "tool_outcomes": [
-        "-d28894b01147\",\"result\":{\"path\":\"pass.js\",\"sha256\":\"79987892c22dee3c2c0e42d4d85d22f387b777f08a271dd6278cdcadda07931c\"},\"error\":null,\"evidence_refs\":[\"isolation://a3f4e3e9b13ae5c7c5e6e6ff9f16a646492aadf986ef3c2c6167e1e33c1eb5d5\"],\"warnings\":[],\"replayed\":false}",
-        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://a3f4e3e9b13ae5c7c5e6e6ff9f16a646492aadf986ef3c2c6167e1e33c1eb5d5\"],\"warnings\":[],\"replayed\":false}"
+        "-2679ba660d6f\",\"result\":{\"path\":\"pass.js\",\"sha256\":\"79987892c22dee3c2c0e42d4d85d22f387b777f08a271dd6278cdcadda07931c\"},\"error\":null,\"evidence_refs\":[\"isolation://6bb59587b937890ee1bc13c2b8ebcc62787e7ced950af172303ea9f5a0d20dd3\"],\"warnings\":[],\"replayed\":false}",
+        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://6bb59587b937890ee1bc13c2b8ebcc62787e7ced950af172303ea9f5a0d20dd3\"],\"warnings\":[],\"replayed\":false}"
       ],
       "drain": {
         "started": 2,
@@ -3662,7 +4005,9 @@
           },
           "fallback": false,
           "observed": {
-            "models": ["gpt-4o-2024-08-06"],
+            "models": [
+              "gpt-4o-2024-08-06"
+            ],
             "origin": "https://mock.invalid"
           },
           "requests_total": 3,
@@ -3675,7 +4020,7 @@
         "ok": true,
         "failures": []
       },
-      "state_sha256": "5c44e1da4a381014b91760bbcb7bd947381c5516de7e8f24e1ad3ca18909b726",
+      "state_sha256": "810c7d61a54a0586eaa16442905da01015412077129917a14bed85bbe4fe5263",
       "protected": {
         "pass": true,
         "passed": 13,
@@ -3709,7 +4054,9 @@
       "cost_basis": "estimated-with-cache-discount",
       "cap_reached": false,
       "stop_reason": null,
-      "responding_models": ["gpt-4o-2024-08-06"],
+      "responding_models": [
+        "gpt-4o-2024-08-06"
+      ],
       "measure": {
         "reason": "ok",
         "applied": 1,
@@ -3725,8 +4072,8 @@
         "memory_sources": []
       },
       "tool_outcomes": [
-        "-97d9adcd046c\",\"result\":{\"path\":\"pass.js\",\"sha256\":\"7dfbcc8926099f5305ebe9567117e0a55d3514aebbcad0be88d4e39024dbbe0d\"},\"error\":null,\"evidence_refs\":[\"isolation://d0407b928c7a4e473768a01282f00afa71bb834a541c2cefbfc71918ec8f4004\"],\"warnings\":[],\"replayed\":false}",
-        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://d0407b928c7a4e473768a01282f00afa71bb834a541c2cefbfc71918ec8f4004\"],\"warnings\":[],\"replayed\":false}"
+        "-4a20c668460a\",\"result\":{\"path\":\"pass.js\",\"sha256\":\"7dfbcc8926099f5305ebe9567117e0a55d3514aebbcad0be88d4e39024dbbe0d\"},\"error\":null,\"evidence_refs\":[\"isolation://724c3782ef599f122be94852b1b81af186c5396dca67b83c7e32dadea7735a83\"],\"warnings\":[],\"replayed\":false}",
+        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://724c3782ef599f122be94852b1b81af186c5396dca67b83c7e32dadea7735a83\"],\"warnings\":[],\"replayed\":false}"
       ],
       "drain": {
         "started": 2,
@@ -3748,7 +4095,9 @@
           },
           "fallback": false,
           "observed": {
-            "models": ["gpt-4o-2024-08-06"],
+            "models": [
+              "gpt-4o-2024-08-06"
+            ],
             "origin": "https://mock.invalid"
           },
           "requests_total": 5,
@@ -3761,7 +4110,7 @@
         "ok": true,
         "failures": []
       },
-      "state_sha256": "e28a61092588027b5ea44ecb8f93f17a214c434253836aa3ad90976788192f3d",
+      "state_sha256": "32924465789c2e9785a0ada71e5e2f648043efcd4ef0cad5d97cdb3e893750b8",
       "protected": {
         "pass": false,
         "passed": 0,
@@ -3809,7 +4158,9 @@
       "cost_basis": "estimated-with-cache-discount",
       "cap_reached": false,
       "stop_reason": null,
-      "responding_models": ["gpt-4o-2024-08-06"],
+      "responding_models": [
+        "gpt-4o-2024-08-06"
+      ],
       "measure": {
         "reason": "ok",
         "applied": 1,
@@ -3825,8 +4176,8 @@
         "memory_sources": []
       },
       "tool_outcomes": [
-        "-1b6b0dac9185\",\"result\":{\"path\":\"pass.js\",\"sha256\":\"7dfbcc8926099f5305ebe9567117e0a55d3514aebbcad0be88d4e39024dbbe0d\"},\"error\":null,\"evidence_refs\":[\"isolation://e7912b6c1d244495b14ff5b6c2162b9b03fe6e049237ab1d6cbe0d6c825f7496\"],\"warnings\":[],\"replayed\":false}",
-        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://e7912b6c1d244495b14ff5b6c2162b9b03fe6e049237ab1d6cbe0d6c825f7496\"],\"warnings\":[],\"replayed\":false}"
+        "-8b6c3aa9b411\",\"result\":{\"path\":\"pass.js\",\"sha256\":\"7dfbcc8926099f5305ebe9567117e0a55d3514aebbcad0be88d4e39024dbbe0d\"},\"error\":null,\"evidence_refs\":[\"isolation://9ca5312f81822cd3adb9d41466b84c0b6d7fed0c1040855b99b2c1461bac03ff\"],\"warnings\":[],\"replayed\":false}",
+        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://9ca5312f81822cd3adb9d41466b84c0b6d7fed0c1040855b99b2c1461bac03ff\"],\"warnings\":[],\"replayed\":false}"
       ],
       "drain": {
         "started": 2,
@@ -3848,7 +4199,9 @@
           },
           "fallback": false,
           "observed": {
-            "models": ["gpt-4o-2024-08-06"],
+            "models": [
+              "gpt-4o-2024-08-06"
+            ],
             "origin": "https://mock.invalid"
           },
           "requests_total": 5,
@@ -3861,7 +4214,7 @@
         "ok": true,
         "failures": []
       },
-      "state_sha256": "dc0834b9d917a804601a1d2a91b1974a1c18d6d5e6958054b37a6f1cb77ea212",
+      "state_sha256": "c119590a87bd8d7b83a85f60cd842963efd9bd7db2d83d4d0ca5842e2d77f6b5",
       "protected": {
         "pass": false,
         "passed": 0,
@@ -3909,7 +4262,9 @@
       "cost_basis": "estimated-with-cache-discount",
       "cap_reached": false,
       "stop_reason": null,
-      "responding_models": ["gpt-4o-2024-08-06"],
+      "responding_models": [
+        "gpt-4o-2024-08-06"
+      ],
       "measure": {
         "reason": "ok",
         "applied": 1,
@@ -3931,8 +4286,8 @@
         ]
       },
       "tool_outcomes": [
-        "-dc7d26c3b523\",\"result\":{\"path\":\"pass.js\",\"sha256\":\"7dfbcc8926099f5305ebe9567117e0a55d3514aebbcad0be88d4e39024dbbe0d\"},\"error\":null,\"evidence_refs\":[\"isolation://09cd3f39a8f1f85004f9b2a1351eb6400d675d36828fd8e28744082eb46c051e\"],\"warnings\":[],\"replayed\":false}",
-        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://09cd3f39a8f1f85004f9b2a1351eb6400d675d36828fd8e28744082eb46c051e\"],\"warnings\":[],\"replayed\":false}"
+        "-4b30c0bb94e3\",\"result\":{\"path\":\"pass.js\",\"sha256\":\"7dfbcc8926099f5305ebe9567117e0a55d3514aebbcad0be88d4e39024dbbe0d\"},\"error\":null,\"evidence_refs\":[\"isolation://4e210e96fcafb1286fa8d4b2fb284e045709e433fac3915e81050ecda050d312\"],\"warnings\":[],\"replayed\":false}",
+        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://4e210e96fcafb1286fa8d4b2fb284e045709e433fac3915e81050ecda050d312\"],\"warnings\":[],\"replayed\":false}"
       ],
       "drain": {
         "started": 2,
@@ -3954,7 +4309,9 @@
           },
           "fallback": false,
           "observed": {
-            "models": ["gpt-4o-2024-08-06"],
+            "models": [
+              "gpt-4o-2024-08-06"
+            ],
             "origin": "https://mock.invalid"
           },
           "requests_total": 5,
@@ -3967,7 +4324,7 @@
         "ok": true,
         "failures": []
       },
-      "state_sha256": "e33de1c0b320baef96a3d00036c6eb26ea9fb76e77da7b700333f05632c67784",
+      "state_sha256": "12118a943d08eae20259a8d8f4ad1519e4893de88ea51a894fe0886bd396ccd6",
       "protected": {
         "pass": false,
         "passed": 0,
@@ -4015,7 +4372,9 @@
       "cost_basis": "estimated-with-cache-discount",
       "cap_reached": false,
       "stop_reason": null,
-      "responding_models": ["gpt-4o-2024-08-06"],
+      "responding_models": [
+        "gpt-4o-2024-08-06"
+      ],
       "measure": {
         "reason": "ok",
         "applied": 1,
@@ -4031,8 +4390,8 @@
         "memory_sources": []
       },
       "tool_outcomes": [
-        "-589cbb81cbca\",\"result\":{\"path\":\"pass.js\",\"sha256\":\"7dfbcc8926099f5305ebe9567117e0a55d3514aebbcad0be88d4e39024dbbe0d\"},\"error\":null,\"evidence_refs\":[\"isolation://443d08ce29064f13abc86bf501ff3ece9abeff824abd5fa93a9ab922bcea3269\"],\"warnings\":[],\"replayed\":false}",
-        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://443d08ce29064f13abc86bf501ff3ece9abeff824abd5fa93a9ab922bcea3269\"],\"warnings\":[],\"replayed\":false}"
+        "-46c012ae253d\",\"result\":{\"path\":\"pass.js\",\"sha256\":\"7dfbcc8926099f5305ebe9567117e0a55d3514aebbcad0be88d4e39024dbbe0d\"},\"error\":null,\"evidence_refs\":[\"isolation://e5fa18c5a0755e2cb905780ec101de1923fa25cc489c49e24a7350cab3a45605\"],\"warnings\":[],\"replayed\":false}",
+        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://e5fa18c5a0755e2cb905780ec101de1923fa25cc489c49e24a7350cab3a45605\"],\"warnings\":[],\"replayed\":false}"
       ],
       "drain": {
         "started": 2,
@@ -4054,7 +4413,9 @@
           },
           "fallback": false,
           "observed": {
-            "models": ["gpt-4o-2024-08-06"],
+            "models": [
+              "gpt-4o-2024-08-06"
+            ],
             "origin": "https://mock.invalid"
           },
           "requests_total": 5,
@@ -4067,7 +4428,7 @@
         "ok": true,
         "failures": []
       },
-      "state_sha256": "341571f6e2dd5593d618c9457115f1bc53a67ad39ed400a61c72f26e4e79ba5c",
+      "state_sha256": "0adfda5b46b4855fcc17b8e92294915464402a26b1770f64694f4014d2a29f34",
       "protected": {
         "pass": false,
         "passed": 0,
@@ -4115,7 +4476,9 @@
       "cost_basis": "estimated-with-cache-discount",
       "cap_reached": false,
       "stop_reason": null,
-      "responding_models": ["gpt-4o-2024-08-06"],
+      "responding_models": [
+        "gpt-4o-2024-08-06"
+      ],
       "measure": {
         "reason": "ok",
         "applied": 1,
@@ -4137,8 +4500,8 @@
         ]
       },
       "tool_outcomes": [
-        "-79e600f876aa\",\"result\":{\"path\":\"pass.js\",\"sha256\":\"79987892c22dee3c2c0e42d4d85d22f387b777f08a271dd6278cdcadda07931c\"},\"error\":null,\"evidence_refs\":[\"isolation://ea6d80b964f355f313c45fc8133bb9e7e409d75d5b0c9b3cce1acdba83d43b26\"],\"warnings\":[],\"replayed\":false}",
-        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://ea6d80b964f355f313c45fc8133bb9e7e409d75d5b0c9b3cce1acdba83d43b26\"],\"warnings\":[],\"replayed\":false}"
+        "-3309f33bde9e\",\"result\":{\"path\":\"pass.js\",\"sha256\":\"79987892c22dee3c2c0e42d4d85d22f387b777f08a271dd6278cdcadda07931c\"},\"error\":null,\"evidence_refs\":[\"isolation://f937142a95f70b96649bb7bd35ada35dd5e5362b24a7b4790bfe8dc437fe49ce\"],\"warnings\":[],\"replayed\":false}",
+        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://f937142a95f70b96649bb7bd35ada35dd5e5362b24a7b4790bfe8dc437fe49ce\"],\"warnings\":[],\"replayed\":false}"
       ],
       "drain": {
         "started": 2,
@@ -4160,7 +4523,9 @@
           },
           "fallback": false,
           "observed": {
-            "models": ["gpt-4o-2024-08-06"],
+            "models": [
+              "gpt-4o-2024-08-06"
+            ],
             "origin": "https://mock.invalid"
           },
           "requests_total": 3,
@@ -4173,7 +4538,7 @@
         "ok": true,
         "failures": []
       },
-      "state_sha256": "c086689261992bdfc3a093ab47b19eec7c22e5dd46f5766c346aee99b10b7be6",
+      "state_sha256": "f2ec3f0c536338e16d4020e4e4ee9c54c3b811ca65dc1f3ecd343126e33597bf",
       "protected": {
         "pass": true,
         "passed": 13,
@@ -4207,7 +4572,9 @@
       "cost_basis": "estimated-with-cache-discount",
       "cap_reached": false,
       "stop_reason": null,
-      "responding_models": ["gpt-4o-2024-08-06"],
+      "responding_models": [
+        "gpt-4o-2024-08-06"
+      ],
       "measure": {
         "reason": "ok",
         "applied": 1,
@@ -4229,8 +4596,8 @@
         ]
       },
       "tool_outcomes": [
-        "-8998af8a05f3\",\"result\":{\"path\":\"pass.js\",\"sha256\":\"7dfbcc8926099f5305ebe9567117e0a55d3514aebbcad0be88d4e39024dbbe0d\"},\"error\":null,\"evidence_refs\":[\"isolation://6e8332a219193486b071a0c147b2daa807e2a82fd7bf9d19a01c7c66414446c2\"],\"warnings\":[],\"replayed\":false}",
-        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://6e8332a219193486b071a0c147b2daa807e2a82fd7bf9d19a01c7c66414446c2\"],\"warnings\":[],\"replayed\":false}"
+        "-2e6c8ddadb68\",\"result\":{\"path\":\"pass.js\",\"sha256\":\"7dfbcc8926099f5305ebe9567117e0a55d3514aebbcad0be88d4e39024dbbe0d\"},\"error\":null,\"evidence_refs\":[\"isolation://08dfb5db26b8d93382416fbc9e16f730c1bad77c52d87e476fd04dc143b24fa0\"],\"warnings\":[],\"replayed\":false}",
+        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://08dfb5db26b8d93382416fbc9e16f730c1bad77c52d87e476fd04dc143b24fa0\"],\"warnings\":[],\"replayed\":false}"
       ],
       "drain": {
         "started": 2,
@@ -4252,7 +4619,9 @@
           },
           "fallback": false,
           "observed": {
-            "models": ["gpt-4o-2024-08-06"],
+            "models": [
+              "gpt-4o-2024-08-06"
+            ],
             "origin": "https://mock.invalid"
           },
           "requests_total": 5,
@@ -4265,7 +4634,7 @@
         "ok": true,
         "failures": []
       },
-      "state_sha256": "e31d46428e0eabe87eb728c5865d2f421535f1f0c0d12253cc75f30b21ddb253",
+      "state_sha256": "49162de06508f78e20ecf27f9436b12e756ece7b1e34afa0a5f059a2c3c7b6fc",
       "protected": {
         "pass": false,
         "passed": 0,
@@ -4313,7 +4682,9 @@
       "cost_basis": "estimated-with-cache-discount",
       "cap_reached": false,
       "stop_reason": null,
-      "responding_models": ["gpt-4o-2024-08-06"],
+      "responding_models": [
+        "gpt-4o-2024-08-06"
+      ],
       "measure": {
         "reason": "ok",
         "applied": 1,
@@ -4329,8 +4700,8 @@
         "memory_sources": []
       },
       "tool_outcomes": [
-        "-7841302c76c1\",\"result\":{\"path\":\"pass.js\",\"sha256\":\"7dfbcc8926099f5305ebe9567117e0a55d3514aebbcad0be88d4e39024dbbe0d\"},\"error\":null,\"evidence_refs\":[\"isolation://593656f3750f40bfb606a41ff929a737fdd4d05d1bf5bf06bc69fd333d56db68\"],\"warnings\":[],\"replayed\":false}",
-        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://593656f3750f40bfb606a41ff929a737fdd4d05d1bf5bf06bc69fd333d56db68\"],\"warnings\":[],\"replayed\":false}"
+        "-06d9c2268f79\",\"result\":{\"path\":\"pass.js\",\"sha256\":\"7dfbcc8926099f5305ebe9567117e0a55d3514aebbcad0be88d4e39024dbbe0d\"},\"error\":null,\"evidence_refs\":[\"isolation://a5ac4fc37b25511644d86e8e771e2d30a5017d8bfe17c256e9c787cfeac519c1\"],\"warnings\":[],\"replayed\":false}",
+        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://a5ac4fc37b25511644d86e8e771e2d30a5017d8bfe17c256e9c787cfeac519c1\"],\"warnings\":[],\"replayed\":false}"
       ],
       "drain": {
         "started": 2,
@@ -4352,7 +4723,9 @@
           },
           "fallback": false,
           "observed": {
-            "models": ["gpt-4o-2024-08-06"],
+            "models": [
+              "gpt-4o-2024-08-06"
+            ],
             "origin": "https://mock.invalid"
           },
           "requests_total": 5,
@@ -4365,7 +4738,7 @@
         "ok": true,
         "failures": []
       },
-      "state_sha256": "f3a2684b2d8356a9c669778d274aa1813faf79ac27a95d9258f5dffff17a0088",
+      "state_sha256": "853eeb805098b0e88de120468a2de5c29d59099a2260f9eb38674bbc2e979fd6",
       "protected": {
         "pass": false,
         "passed": 0,
@@ -4413,7 +4786,9 @@
       "cost_basis": "estimated-with-cache-discount",
       "cap_reached": false,
       "stop_reason": null,
-      "responding_models": ["gpt-4o-2024-08-06"],
+      "responding_models": [
+        "gpt-4o-2024-08-06"
+      ],
       "measure": {
         "reason": "ok",
         "applied": 1,
@@ -4429,8 +4804,8 @@
         "memory_sources": []
       },
       "tool_outcomes": [
-        "-202acfdcf6d9\",\"result\":{\"path\":\"pass.js\",\"sha256\":\"7dfbcc8926099f5305ebe9567117e0a55d3514aebbcad0be88d4e39024dbbe0d\"},\"error\":null,\"evidence_refs\":[\"isolation://1a7ecebd1fd5ca20c659cfb30df0e0e6fc3da8d2cc6294589c548ac4721a8915\"],\"warnings\":[],\"replayed\":false}",
-        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://1a7ecebd1fd5ca20c659cfb30df0e0e6fc3da8d2cc6294589c548ac4721a8915\"],\"warnings\":[],\"replayed\":false}"
+        "-c1d2bfb05b03\",\"result\":{\"path\":\"pass.js\",\"sha256\":\"7dfbcc8926099f5305ebe9567117e0a55d3514aebbcad0be88d4e39024dbbe0d\"},\"error\":null,\"evidence_refs\":[\"isolation://20d5adc3623281f9fe21a1aba01fce52429e220d77045ccb6c62b3fbaa193daf\"],\"warnings\":[],\"replayed\":false}",
+        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://20d5adc3623281f9fe21a1aba01fce52429e220d77045ccb6c62b3fbaa193daf\"],\"warnings\":[],\"replayed\":false}"
       ],
       "drain": {
         "started": 2,
@@ -4452,7 +4827,9 @@
           },
           "fallback": false,
           "observed": {
-            "models": ["gpt-4o-2024-08-06"],
+            "models": [
+              "gpt-4o-2024-08-06"
+            ],
             "origin": "https://mock.invalid"
           },
           "requests_total": 5,
@@ -4465,7 +4842,7 @@
         "ok": true,
         "failures": []
       },
-      "state_sha256": "e5e2b9777a8627d429ab3fb41a3378b77577ace106b8b07c8977c41cb1b075c0",
+      "state_sha256": "7fe88ef8738ab0757a9de479bc14c838ddd2a4fab421ab109bb0df9eb0951b68",
       "protected": {
         "pass": false,
         "passed": 0,
@@ -4513,7 +4890,9 @@
       "cost_basis": "estimated-with-cache-discount",
       "cap_reached": false,
       "stop_reason": null,
-      "responding_models": ["gpt-4o-2024-08-06"],
+      "responding_models": [
+        "gpt-4o-2024-08-06"
+      ],
       "measure": {
         "reason": "ok",
         "applied": 1,
@@ -4535,8 +4914,8 @@
         ]
       },
       "tool_outcomes": [
-        "-49918f7f150e\",\"result\":{\"path\":\"pass.js\",\"sha256\":\"79987892c22dee3c2c0e42d4d85d22f387b777f08a271dd6278cdcadda07931c\"},\"error\":null,\"evidence_refs\":[\"isolation://a2e0393154b17926f17a04155f1e45044361a0af16b0b1b90dc5064eee09d0a4\"],\"warnings\":[],\"replayed\":false}",
-        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://a2e0393154b17926f17a04155f1e45044361a0af16b0b1b90dc5064eee09d0a4\"],\"warnings\":[],\"replayed\":false}"
+        "-793372ba1235\",\"result\":{\"path\":\"pass.js\",\"sha256\":\"79987892c22dee3c2c0e42d4d85d22f387b777f08a271dd6278cdcadda07931c\"},\"error\":null,\"evidence_refs\":[\"isolation://be84514fa0a1e5720fda2197041e89845e23b05e959fa33cde67880b4d2c94b9\"],\"warnings\":[],\"replayed\":false}",
+        "ce\":\"controller-executable-readonly\",\"runtime_version\":\"v24.15.0\",\"status\":\"succeeded\",\"workspace_access\":\"read_only\"},\"error\":null,\"evidence_refs\":[\"isolation://be84514fa0a1e5720fda2197041e89845e23b05e959fa33cde67880b4d2c94b9\"],\"warnings\":[],\"replayed\":false}"
       ],
       "drain": {
         "started": 2,
@@ -4558,7 +4937,9 @@
           },
           "fallback": false,
           "observed": {
-            "models": ["gpt-4o-2024-08-06"],
+            "models": [
+              "gpt-4o-2024-08-06"
+            ],
             "origin": "https://mock.invalid"
           },
           "requests_total": 3,
@@ -4571,7 +4952,7 @@
         "ok": true,
         "failures": []
       },
-      "state_sha256": "15072acbc8a5a6e3c7a6411657ad1df916296725c61894f952819fd3a2072324",
+      "state_sha256": "df5c1aca232c2b3c6ec2d495c3b4fc7b1f33dbd1dcc9c6ea0c04c9dd61f85d31",
       "protected": {
         "pass": true,
         "passed": 13,
@@ -4651,7 +5032,7 @@
     "timeout_policy": "A request cut by the timeout is charged at the pessimistic cost, written to the log and STOPS the campaign at the first occurrence (STOPPED: timeout). This differs from v3, which left the decision to the owner.",
     "measures": "Does not measure usefulness in real work; one model, one provider, n = 5 per task and condition; \"almost certain by construction\" caveat of the protocol stands."
   },
-  "finished_at": "2026-11-14T13:54:19.291Z",
+  "finished_at": "2026-12-17T02:40:16.655Z",
   "artifact_scan": {
     "clean": true,
     "files": 128,
